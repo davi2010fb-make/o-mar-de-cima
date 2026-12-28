@@ -24,9 +24,9 @@ function ridge(x, y, o = 5) { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i
 // ----- qualidade -----
 const ehToque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window && navigator.maxTouchPoints > 1;
 const Q = [
-  { nome: 'Leve', pr: .8, grama: 7000, raioG: 26, sombra: 1024, raioS: 28, arv: 75, longe: 480, ms: 0, bloom: false, raios: false, refl: 0, msaa: 0 },
-  { nome: 'Média', pr: 1.15, grama: 15000, raioG: 34, sombra: 1024, raioS: 36, arv: 105, longe: 720, bloom: true, raios: true, refl: 0, msaa: 2 },
-  { nome: 'Alta', pr: 1.5, grama: 34000, raioG: 46, sombra: 2048, raioS: 52, arv: 150, longe: 1000, bloom: true, raios: true, refl: .5, msaa: 4 },
+  { nome: 'Leve', pr: .8, grama: 7000, raioG: 26, sombra: 1024, raioS: 28, arv: 75, longe: 480, ms: 0, bloom: false, raios: false, refl: 0, msaa: 0, pen: [4, 5], pra: 0, det: .7, prof: false },
+  { nome: 'Média', pr: 1.15, grama: 15000, raioG: 34, sombra: 1024, raioS: 36, arv: 105, longe: 720, bloom: true, raios: true, refl: .3, msaa: 2, pen: [5, 8], pra: 1, det: 1, prof: true, ao: 6, niv: 4 },
+  { nome: 'Alta', pr: 1.5, grama: 34000, raioG: 46, sombra: 2048, raioS: 52, arv: 150, longe: 1000, bloom: true, raios: true, refl: .5, msaa: 4, pen: [8, 16], pra: 2, det: 1.5, prof: true, ao: 12, vol: true, niv: 5 },
 ];
 let qi = ehToque ? 1 : 2;
 try { const s = localStorage.getItem('mar-q'); if (s !== null) qi = clamp(+s | 0, 0, 2); } catch (e) { }
@@ -72,11 +72,11 @@ function texRuido() {
 const U = {
   uTime: { value: 0 }, uSun: { value: new V3(0, 1, 0) }, uFogC: { value: new C3(.5, .6, .7) }, uFogS: { value: new C3(1, .8, .5) }, uFogD: { value: .001 },
   uCloud: { value: .8 }, uAlto: { value: new C3(.02, .12, .16) }, uWind: { value: 1 }, uWet: { value: 0 }, uPl: { value: new V3() }, uNoise: { value: texRuido() }, uRim: { value: new C3(.4, .4, .5) },
-  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null },
+  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null }, uLuz: { value: null }, uLamp: { value: 0 }, uTrim: { value: null }, uCena: { value: null }, uProfT: { value: null }, uTela: { value: new THREE.Vector2(1, 1) }, uRefr: { value: 0 },
 };
 const DEF = `uniform float uTime,uFogD,uCloud,uWind,uWet;uniform vec3 uSun,uFogC,uFogS,uPl,uRim,uAlto;uniform sampler2D uNoise;varying vec3 vW;`;
 const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.055+vW.y*.02;
-float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).r,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).r;float ca=pow(max(0.,1.-abs(k1-k2)*7.),4.);
+float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).r,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).r;vec3 ca=pow(max(vec3(0.),1.-abs(k1-k2+vec3(-.014,0.,.014))*7.),vec3(4.));
 gl_FragColor.rgb*=1.+(ca*1.25-.18)*uCloud*exp(-d*.006);
 float f=1.-exp(-pow(d*uFogD,1.25));vec3 fc=mix(uFogC,uFogS,pow(max(dot(rd,uSun),0.),5.)*.8);fc=mix(fc,uAlto,smoothstep(.02,.45,rd.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f);}`;
 const WPOS = `{vec4 wp=vec4(transformed,1.);
@@ -102,6 +102,7 @@ function remenda(m, o = {}) {
       }`);
     if (o.begin) v = v.replace('#include <begin_vertex>', o.begin);
     if (o.norm) v = v.replace('#include <beginnormal_vertex>', o.norm);
+    v = v.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=color.rgb;\n' + (o.faixa ? 'vFx=color.a*255.;' : '') + '\n#endif');
     v = v.replace('#include <project_vertex>', WPOS + '\n#include <project_vertex>');
     s.vertexShader = v;
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DEF + (o.fdef || ''));
@@ -109,51 +110,51 @@ function remenda(m, o = {}) {
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
     if (o.metal) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + o.metal);
     if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
+    if (o.ao) f = f.replace('#include <aomap_fragment>', o.ao);
     if (o.fnorm) f = f.replace('#include <normal_fragment_begin>', o.fnorm);
     if (o.fnorm2) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.fnorm2);
     f = f.replace('#include <opaque_fragment>', `{vec3 vd=normalize(vViewPosition);float rim=pow(1.-clamp(dot(vd,normal),0.,1.),3.);outgoingLight+=uRim*rim*${(o.rim ?? .25).toFixed(3)}*diffuseColor.rgb;}\n#include <opaque_fragment>`);
     s.fragmentShader = f.replace('#include <fog_fragment>', FOG);
   };
-  m.customProgramCacheKey = () => JSON.stringify(o, (k, v) => k === 'un' ? 0 : v);
+  m.customProgramCacheKey = () => qi + JSON.stringify(o, (k, v) => k === 'un' ? 0 : v);
   return m;
 }
 const NAO_VIRA = `float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;`;
 
 // ===== Modelos feitos no Blender (geometria compacta embutida) =====
 // atributo aM: rugosidade, metal, emissão, força do detalhe
-const DETALHE = `{vec3 an=abs(normalize(cross(dFdx(vP),dFdy(vP))));vec2 tu=an.y>an.x&&an.y>an.z?vP.xz:(an.x>an.z?vP.zy:vP.xy);
-vec4 t1=texture2D(uNoise,tu*.9),t2=texture2D(uNoise,tu*3.7);vec2 dn=(t1.ba+t2.ba-1.)*vM.a*1.3;
-vec3 tx=normalize(dFdx(vP)+1e-6);normal=normalize(normal+(viewMatrix*vec4(dn.x,dn.y*.6,dn.y,0.)).xyz);}`;
-const VM = { vdef: 'attribute vec4 aM;varying vec4 vM;varying vec3 vP;', begin: '#include <begin_vertex>\nvM=aM;vP=position;', fdef: 'varying vec4 vM;varying vec3 vP;' };
+const DETALHE = `{vec2 tu=tuP;vec4 t1=texture2D(uNoise,tu*.9),t2=texture2D(uNoise,tu*3.7);vec2 dn=(t1.ba+t2.ba-1.)*vM.a*1.3;
+vec3 tx=normalize(dFdx(vP)+1e-6);normal=normalize(normal+(viewMatrix*vec4(dn.x,dn.y*.6,dn.y,0.)).xyz);
+if(kT>.01){vec2 nt=(trm.ba-.502)*kT*2.6;vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(tuP),uy=dFdy(tuP);float dt=ux.x*uy.y-ux.y*uy.x;vec3 T1=(px*uy.y-py*ux.y)*sign(dt),B1=(py*ux.x-px*uy.x)*sign(dt);float iv=1./max(sqrt(max(dot(T1,T1),dot(B1,B1))),1e-7);normal=normalize(normal+(T1*nt.x+B1*nt.y)*iv);}}`;
+// escolhe a faixa da folha de acabamentos conforme o material e projeta pelo eixo dominante
+const TRIM_F = `uniform sampler2D uTrim;flat varying float vFx;const float EF[8]=float[8](1.,5.,2.6,.8,.55,.7,1.6,2.2);const float FF[8]=float[8](0.,.55,.7,.95,.8,.35,.45,.65);`;
+const TRIM_C = `vec3 anP=abs(normalize(cross(dFdx(vP),dFdy(vP))));vec2 tuP=anP.y>anP.x&&anP.y>anP.z?vP.xz:(anP.x>anP.z?vP.zy:vP.xy);int fx=int(vFx+.5);if(fx==11){fx=3;tuP=anP.y>anP.x&&anP.y>anP.z?tuP:tuP.yx;}float eT=1.;if(fx==12){fx=2;eT=2.8;}if(fx==13){fx=1;eT=2.4;}fx=clamp(fx,0,7);vec2 tq=tuP*EF[fx]*eT;float lt=.5*log2(max(max(dot(dFdx(tq),dFdx(tq)),dot(dFdy(tq),dFdy(tq)))*16384.,1e-8));float kT=FF[fx]*(1.-smoothstep(2.6,5.,lt));vec4 trm=vec4(.5);if(kT>.01)trm=textureLod(uTrim,vec2(tq.x,(float(fx)+fract(tq.y)*.9+.05)/8.),clamp(lt,0.,3.));diffuseColor.rgb*=mix(1.,.45+1.05*trm.r,kT);`;
+const VM = { vdef: 'attribute vec4 aM;varying vec4 vM;varying vec3 vP;flat varying float vFx;', begin: '#include <begin_vertex>\nvM=aM;vP=position;', fdef: 'varying vec4 vM;varying vec3 vP;' + TRIM_F, faixa: 1 };
 const matModelo = (extra = {}, par = {}) => remenda(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...par }), {
   ...VM, fdef: VM.fdef + 'uniform vec3 uTinta;uniform float uTintaF;', un: { uTinta: { value: new C3(1, 0, 0) }, uTintaF: { value: 0 } },
-  cor: 'diffuseColor.rgb*=.8+.45*texture2D(uNoise,vP.xy*2.1+vP.z*1.7).g*vM.a+.1*(1.-vM.a);diffuseColor.rgb=mix(diffuseColor.rgb,uTinta,uTintaF);',
-  rough: 'roughnessFactor=clamp(vM.r+(texture2D(uNoise,vP.xz*1.7+vP.y).g-.5)*.3*vM.a-uWet*.35,.08,1.);', metal: 'metalnessFactor=vM.g;', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vM.b*5.;', fnorm2: DETALHE, rim: .35, ...extra
+  cor: TRIM_C + 'diffuseColor.rgb*=.8+.45*texture2D(uNoise,vP.xy*2.1+vP.z*1.7).g*vM.a+.1*(1.-vM.a);diffuseColor.rgb=mix(diffuseColor.rgb,uTinta,uTintaF);',
+  rough: 'roughnessFactor=clamp(vM.r+(texture2D(uNoise,vP.xz*1.7+vP.y).g-.5)*.3*vM.a+(trm.g-.5)*.5*kT-uWet*.35,.08,1.);', metal: 'metalnessFactor=vM.g;', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vM.b*5.;', fnorm2: DETALHE, rim: .35, ...extra
 });
 const mSolido = matModelo();
 const mFolhaDe = tex => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento: .0009, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
 
 const MOD = {}; // nome -> {partes:[{nome,pai,pivo,geo,folha}], col}
-function leModelos(json, b64) {
+async function leModelos(json, b64) { // geometria comprimida (gzip) dentro da própria página
   const s = atob(b64), n = s.length, bin = new Uint8Array(n); for (let i = 0; i < n; i++) bin[i] = s.charCodeAt(i);
-  const buf = bin.buffer;
+  const buf = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   for (const nome in json) {
     const m = json[nome]; MOD[nome] = { col: m.col || [], os: m.os, partes: m.p.map(p => {
       const g = new THREE.BufferGeometry(), nv = p.nv; let o = p.o;
       const qz = new Int16Array(buf, o, nv * 4), pos = new Float32Array(nv * 3); o += nv * 8;
       for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = qz[i * 4 + k] / 32767 * p.s;
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const n8 = new Int8Array(buf, o, nv * 4), nr = new Float32Array(nv * 3); o += nv * 4;
-      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) nr[i * 3 + k] = n8[i * 4 + k] / 127;
-      g.setAttribute('normal', new THREE.BufferAttribute(nr, 3));
-      const c8 = new Uint8Array(buf, o, nv * 4), cr = new Float32Array(nv * 3); o += nv * 4;
-      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = c8[i * 4 + k] / 255; cr[i * 3 + k] = v * v; }
-      g.setAttribute('color', new THREE.BufferAttribute(cr, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, o, nv * 4), 4, true)); o += nv * 4; // normais em 4 bytes
+      g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; // cor em raiz quadrada; o 4º byte é a faixa de acabamento
       const extra = new Uint8Array(buf, o, nv * 4); o += nv * 4;
       if (p.f) { const uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = extra[i * 4] / 255; uv[i * 2 + 1] = extra[i * 4 + 1] / 255; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
       else g.setAttribute('aM', new THREE.BufferAttribute(extra, 4, true));
       if (m.os) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4)); o += nv * 4; g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; }
-      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, p.ni), 1)); g.computeBoundingSphere();
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, p.ni), 1)); g.computeBoundingSphere(); g.lods = [g, ...(p.l || [0, 0]).map(l => { if (!l) return g; const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, l[0], l[1]), 1)); h.boundingSphere = g.boundingSphere; return h; })];
       return { nome: p.n, pai: p.pai, pivo: p.pv, geo: g, folha: !!p.f };
     }) };
   }

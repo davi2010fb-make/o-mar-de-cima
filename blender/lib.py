@@ -150,6 +150,16 @@ class Modelo:
             for i in (0,1,2,0,2,3): P.append(tuple(q[i]));N.append(tuple(no));C.append(c);M.append((*uv[i],0,0))
         s.cur['ch'].append([np.array(P),np.array(N),np.array(C),np.array(M,float)])
     def c(s,*a): s.col.append(list(a))
+# faixa da folha de acabamentos (trim sheet) de cada material: 0 liso, 1 pano, 2 couro, 3 madeira, 4 pedra, 5 areia/barro, 6 aco, 7 bronze
+def faixa(A):
+    T=[(PELE,0),(PANO,1),(COURO,2),(MAD,3),(PEDRA,4),(BARRO,5),(ACO,6),(BRONZE,7),(PALHA,1),(OLHO,0)]
+    K=np.array([t for t,_ in T]); W=np.array([1.,2.,1.,.6]); d=(((A[:,None,:4]-K[None])*W)**2).sum(2); i=d.argmin(1); r=np.array([f for _,f in T])[i]; r[d.min(1)>.09]=0; r[A[:,2]>.1]=0; return r
+def acaba(nome,A,VT,gente=False):
+    r=faixa(A)
+    if gente: # escala de roupa; cabelo e palha ficam lisos
+        palha=np.abs(A-np.array(PALHA)).sum(1)<.05; r=np.where(palha,0,np.where(r==2,12,np.where(r==1,13,r)))
+    if nome.startswith(('coral','anemona','concha','rocha')): r=np.where((r==3)|(r==1),4,r)
+    return np.where((r==3)&(VT>.5),11,r) # 11: madeira em pe, veio na vertical
 SAIDA={}; BIN=bytearray(); TOT=[0]
 def pesos(P,ossos,blend=.055):
     D=[]
@@ -168,8 +178,8 @@ def exporta(m):
     for n,p in todos:
         ex={}
         if p['ch']:
-            P=np.concatenate([c[0] for c in p['ch']]);N=np.concatenate([c[1] for c in p['ch']]);C=np.concatenate([c[2] for c in p['ch']]).copy();A=np.concatenate([c[3] for c in p['ch']])
-        else: P=np.zeros((3,3));N=np.tile([0,1,0],(3,1)).astype(float);C=np.zeros((3,3));A=np.zeros((3,4))
+            P=np.concatenate([c[0] for c in p['ch']]);N=np.concatenate([c[1] for c in p['ch']]);VT=np.concatenate([np.full(len(c[0]),float(np.ptp(c[0][:,1])>1.25*max(np.ptp(c[0][:,0]),np.ptp(c[0][:,2])))) for c in p['ch']]);C=np.concatenate([c[2] for c in p['ch']]).copy();A=np.concatenate([c[3] for c in p['ch']])
+        else: P=np.zeros((3,3));N=np.tile([0,1,0],(3,1)).astype(float);C=np.zeros((3,3));A=np.zeros((3,4));VT=np.zeros(3)
         if hasattr(m,'ossos'):
             J=np.zeros((len(P),4),int);WG=np.zeros((len(P),4)); o=0
             nomes=[b[0] for b in m.ossos]
@@ -177,11 +187,11 @@ def exporta(m):
                 n0=len(c[0]); fx=getattr(m,'fixo',{}).get(id(c))
                 if isinstance(fx,str): J[o:o+n0,0]=nomes.index(fx); WG[o:o+n0,0]=1
                 else:
-                    sub=[i for i,b in enumerate(m.ossos) if (fx is None and not b[0].startswith('x_')) or (fx and b[0] in fx)]; a,b=pesos(c[0],[m.ossos[i] for i in sub]); J[o:o+n0,:a.shape[1]]=np.array(sub)[a]; WG[o:o+n0,:a.shape[1]]=b
+                    sub=[i for i,b in enumerate(m.ossos) if (fx is None and not b[0].startswith('x_')) or (fx and b[0] in fx)]; a,b=pesos(c[0],[m.ossos[i] for i in sub],.018 if fx and any(n.startswith('dd') for n in fx) else .055); J[o:o+n0,:a.shape[1]]=np.array(sub)[a]; WG[o:o+n0,:a.shape[1]]=b
                 o+=n0
         P=P-np.array(p['pv']); s=float(max(np.abs(P).max(),1e-3))
-        key=np.concatenate([np.round(P/s*32767),np.round(N*60),np.round(np.sqrt(np.clip(C,0,1))*127),np.round(A*255)]+([J,np.round(WG*32)] if hasattr(m,'ossos') else []),1).astype(np.int32)
-        _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.reshape(-1); P=P[ix];N=N[ix];C=C[ix];A=A[ix]; nv=len(P); assert nv<65535,(m.nome,nv)
+        key=np.concatenate([np.round(P/s*32767),np.round(N*60),np.round(np.sqrt(np.clip(C,0,1))*127),np.round(A*255),VT[:,None]]+([J,np.round(WG*32)] if hasattr(m,'ossos') else []),1).astype(np.int32)
+        _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.reshape(-1); P=P[ix];N=N[ix];C=C[ix];A=A[ix];VT=VT[ix]; nv=len(P); assert nv<65535,(m.nome,nv)
         if m.ao and bv and not p['f'] and p['ch']:
             W=P+np.array(p['pv'])
             for i in range(nv):
@@ -195,7 +205,7 @@ def exporta(m):
                 C[i]*=1-m.forca*min(1,oc/len(dirs)*1.35)
         off=len(BIN); q=np.zeros((nv,4),np.int16); q[:,:3]=np.round(P/s*32767); BIN.extend(q.tobytes())
         q=np.zeros((nv,4),np.int8); q[:,:3]=np.clip(np.round(N*127),-127,127); BIN.extend(q.tobytes())
-        q=np.zeros((nv,4),np.uint8); q[:,:3]=np.round(np.sqrt(np.clip(C,0,1))*255); BIN.extend(q.tobytes())
+        q=np.zeros((nv,4),np.uint8); q[:,:3]=np.round(np.sqrt(np.clip(C,0,1))*255); q[:,3]=255 if p['f'] else acaba(m.nome,A,VT,hasattr(m,'ossos')); BIN.extend(q.tobytes())
         BIN.extend(np.round(np.clip(A,0,1)*255).astype(np.uint8).tobytes())
         if hasattr(m,'ossos'):
             jx=J[ix]; BIN.extend(jx.astype(np.uint8).tobytes()); wq=np.round(WG[ix]*255).astype(int); wq[:,0]+=255-wq.sum(1); BIN.extend(np.clip(wq,0,255).astype(np.uint8).tobytes())

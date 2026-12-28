@@ -34,8 +34,8 @@ Na [versão 1.0](../../releases/tag/v1.0):
 
 ## Como o projeto é montado
 
-- `src/`: código do jogo. `src/montar.sh` junta tudo em `index.html`.
-- `blender/`: modelos 3D gerados por script. `python3 construir.py` (precisa do módulo `bpy`) recria `modelos.json` e `modelos.b64`.
+- `src/`: código do jogo. `npm i three@0.160.0 esbuild meshoptimizer` e depois `node src/montar.mjs` geram o `index.html` (tree shaking do three.js e modelos comprimidos).
+- `blender/`: modelos 3D gerados por script. `python3 construir.py` (precisa do módulo `bpy`) recria `modelos.json` e `modelos.b64`; em seguida, `node blender/niveis.mjs . node_modules` cria os níveis de detalhe.
 - `ferramentas/offline.py`: gera a versão de arquivo único.
 - `android/`: aplicativo Android. O APK é gerado pelo GitHub Actions a cada envio.
 

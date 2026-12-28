@@ -1,6 +1,6 @@
 // ===== Controles: teclado+mouse, joystick (API Gamepad) e toque, todos ao mesmo tempo =====
 const ACOES = ['pular', 'atacar', 'forte', 'rolar', 'guarda', 'arpao', 'virar', 'usar', 'cura', 'correr', 'descer', 'mapa', 'pausa'];
-const I = { x: 0, y: 0, lx: 0, ly: 0, h: {}, p: {}, s: {}, ant: {}, kb: {}, tq: {}, gp: {}, fonte: ehToque ? 'toque' : 'teclado', jx: 0, jy: 0, cfg: { sens: 1, inv: false, vib: true } };
+const I = { x: 0, y: 0, lx: 0, ly: 0, h: {}, p: {}, s: {}, ant: {}, kb: {}, tq: {}, gp: {}, fonte: ehToque ? 'toque' : 'teclado', jx: 0, jy: 0, cfg: { sens: 1, inv: false, vib: true, desf: true } };
 try { Object.assign(I.cfg, JSON.parse(localStorage.getItem('mar-ctl') || '{}')); } catch (e) { }
 const TEC = { Space: 'pular', KeyE: 'usar', KeyF: 'virar', KeyQ: 'guarda', KeyR: 'cura', ControlLeft: 'rolar', AltLeft: 'rolar', KeyC: 'descer', ShiftLeft: 'correr', ShiftRight: 'correr', KeyM: 'mapa', Tab: 'mapa', Escape: 'pausa', KeyP: 'pausa', KeyJ: 'atacar', KeyK: 'forte', KeyL: 'arpao', KeyG: 'arpao' };
 const PADB = ['pular', 'rolar', 'atacar', 'usar', 'virar', 'forte', 'guarda', 'arpao', 'mapa', 'pausa', 'correr', 'descer', 'cura', 'descer', '', ''];
