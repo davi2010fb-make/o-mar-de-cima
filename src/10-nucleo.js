@@ -1,0 +1,184 @@
+// ===== Núcleo: matemática, ruído, sombreadores compartilhados =====
+const V3 = THREE.Vector3, C3 = THREE.Color, TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+const dampAng = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+const hyp = Math.hypot;
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
+
+const hash2 = (() => { const p = new Float32Array(65536), r = rng(77); for (let i = 0; i < 65536; i++) p[i] = r(); return (x, y) => p[((x & 255) << 8) | (y & 255)]; })();
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi;
+  fx = fx * fx * fx * (fx * (fx * 6 - 15) + 10); fy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function fbm(x, y, o = 4) { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++) { s += a * vnoise(x, y); n += a; a *= .5; const t = x * 1.62 + y * 1.18; y = y * 1.62 - x * 1.18 + 17.3; x = t + 9.1; } return s / n; }
+function ridge(x, y, o = 5) { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++) { const v = 1 - Math.abs(vnoise(x, y) * 2 - 1); s += a * v * v; n += a; a *= .5; const t = x * 1.62 + y * 1.18; y = y * 1.62 - x * 1.18 + 5.7; x = t + 31.4; } return s / n; }
+
+// ----- qualidade -----
+const ehToque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window && navigator.maxTouchPoints > 1;
+const Q = [
+  { nome: 'Leve', pr: .8, grama: 7000, raioG: 26, sombra: 1024, raioS: 28, arv: 75, longe: 480, ms: 0, bloom: false, raios: false, refl: 0, msaa: 0 },
+  { nome: 'Média', pr: 1.15, grama: 15000, raioG: 34, sombra: 1024, raioS: 36, arv: 105, longe: 720, bloom: true, raios: true, refl: 0, msaa: 2 },
+  { nome: 'Alta', pr: 1.5, grama: 34000, raioG: 46, sombra: 2048, raioS: 52, arv: 150, longe: 1000, bloom: true, raios: true, refl: .5, msaa: 4 },
+];
+let qi = ehToque ? 1 : 2;
+try { const s = localStorage.getItem('mar-q'); if (s !== null) qi = clamp(+s | 0, 0, 2); } catch (e) { }
+if (PARAM_Q !== null) qi = PARAM_Q;
+let q = Q[qi];
+const semMov = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ----- renderizador -----
+const canvas = document.getElementById('tela');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.info.autoReset = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(62, 1, .15, 4200);
+const luaSol = new THREE.DirectionalLight(0xffffff, 3); scene.add(luaSol, luaSol.target);
+const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x8a6a45, 1.1); scene.add(hemi);
+luaSol.castShadow = true;
+function ajustaSombra() {
+  const s = luaSol.shadow; s.mapSize.set(q.sombra, q.sombra); const r = q.raioS;
+  Object.assign(s.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 260 }); s.camera.updateProjectionMatrix();
+  s.bias = -.0006; s.normalBias = .05; if (s.map) { s.map.dispose(); s.map = null; }
+}
+ajustaSombra();
+
+// ----- textura de ruído repetível (nuvens, detalhe PBR, sombras de nuvem) -----
+function texRuido() {
+  const N = 256, d = new Uint8Array(N * N * 4), r = rng(5), base = {};
+  const g = p => base[p] || (base[p] = Float32Array.from({ length: p * p }, r));
+  const tv = (x, y, p) => { const G = g(p), fx0 = x / N * p, fy0 = y / N * p, xi = Math.floor(fx0), yi = Math.floor(fy0); let fx = fx0 - xi, fy = fy0 - yi; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); const a = G[yi % p * p + xi % p], b = G[yi % p * p + (xi + 1) % p], c = G[(yi + 1) % p * p + xi % p], e = G[(yi + 1) % p * p + (xi + 1) % p]; return lerp(lerp(a, b, fx), lerp(c, e, fx), fy); };
+  const alt = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, a = tv(x, y, 4) * .5 + tv(x, y, 8) * .25 + tv(x, y, 16) * .15 + tv(x, y, 32) * .1, b = tv(x, y, 16) * .4 + tv(x, y, 32) * .3 + tv(x, y, 64) * .2 + tv(x, y, 128) * .1;
+    d[i * 4] = a * 255; d[i * 4 + 1] = b * 255; alt[i] = b;
+  }
+  // canais B e A: normal de detalhe derivada da altura (mapa normal PBR)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, dx = alt[y * N + (x + 1) % N] - alt[y * N + (x + N - 1) % N], dy = alt[(y + 1) % N * N + x] - alt[(y + N - 1) % N * N + x];
+    d[i * 4 + 2] = clamp(dx * 4 + .5) * 255; d[i * 4 + 3] = clamp(dy * 4 + .5) * 255;
+  }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+}
+
+const U = {
+  uTime: { value: 0 }, uSun: { value: new V3(0, 1, 0) }, uFogC: { value: new C3(.5, .6, .7) }, uFogS: { value: new C3(1, .8, .5) }, uFogD: { value: .001 },
+  uCloud: { value: .8 }, uAlto: { value: new C3(.02, .12, .16) }, uWind: { value: 1 }, uWet: { value: 0 }, uPl: { value: new V3() }, uNoise: { value: texRuido() }, uRim: { value: new C3(.4, .4, .5) },
+  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null },
+};
+const DEF = `uniform float uTime,uFogD,uCloud,uWind,uWet;uniform vec3 uSun,uFogC,uFogS,uPl,uRim,uAlto;uniform sampler2D uNoise;varying vec3 vW;`;
+const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.055+vW.y*.02;
+float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).r,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).r;float ca=pow(max(0.,1.-abs(k1-k2)*7.),4.);
+gl_FragColor.rgb*=1.+(ca*1.25-.18)*uCloud*exp(-d*.006);
+float f=1.-exp(-pow(d*uFogD,1.25));vec3 fc=mix(uFogC,uFogS,pow(max(dot(rd,uSun),0.),5.)*.8);fc=mix(fc,uAlto,smoothstep(.02,.45,rd.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f);}`;
+const WPOS = `{vec4 wp=vec4(transformed,1.);
+#ifdef USE_INSTANCING
+wp=instanceMatrix*wp;
+#endif
+vW=(modelMatrix*wp).xyz;}`;
+// adapta materiais PBR do three.js: vento, névoa volumétrica, detalhe triplanar, borda de luz
+function remenda(m, o = {}) {
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, o.un || {});
+    let v = s.vertexShader.replace('#include <common>', '#include <common>\n' + DEF + (o.vdef || ''));
+    if (o.vento) v = v.replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+      #ifdef USE_INSTANCING
+      vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float es=length(instanceMatrix[1].xyz);
+      #else
+      vec3 ip=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;float es=1.;
+      #endif
+      float k=max(position.y*es,0.);float w=texture2D(uNoise,ip.xz*.004-vec2(uTime*.05,uTime*.03)).r;
+      transformed.xz+=vec2(1.,.6)*(w-.35)*uWind*k*k*${(o.vento).toFixed(5)};
+      ${o.folha ? 'transformed+=vec3(sin(uTime*3.1+position.y*2.+ip.x),cos(uTime*2.7+position.x*2.),sin(uTime*2.3+position.z*3.))*.045*uWind;' : ''}
+      }`);
+    if (o.begin) v = v.replace('#include <begin_vertex>', o.begin);
+    if (o.norm) v = v.replace('#include <beginnormal_vertex>', o.norm);
+    v = v.replace('#include <project_vertex>', WPOS + '\n#include <project_vertex>');
+    s.vertexShader = v;
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DEF + (o.fdef || ''));
+    if (o.cor) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.cor);
+    if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
+    if (o.metal) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + o.metal);
+    if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
+    if (o.fnorm) f = f.replace('#include <normal_fragment_begin>', o.fnorm);
+    if (o.fnorm2) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.fnorm2);
+    f = f.replace('#include <opaque_fragment>', `{vec3 vd=normalize(vViewPosition);float rim=pow(1.-clamp(dot(vd,normal),0.,1.),3.);outgoingLight+=uRim*rim*${(o.rim ?? .25).toFixed(3)}*diffuseColor.rgb;}\n#include <opaque_fragment>`);
+    s.fragmentShader = f.replace('#include <fog_fragment>', FOG);
+  };
+  m.customProgramCacheKey = () => JSON.stringify(o, (k, v) => k === 'un' ? 0 : v);
+  return m;
+}
+const NAO_VIRA = `float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;`;
+
+// ===== Modelos feitos no Blender (geometria compacta embutida) =====
+// atributo aM: rugosidade, metal, emissão, força do detalhe
+const DETALHE = `{vec3 an=abs(normalize(cross(dFdx(vP),dFdy(vP))));vec2 tu=an.y>an.x&&an.y>an.z?vP.xz:(an.x>an.z?vP.zy:vP.xy);
+vec4 t1=texture2D(uNoise,tu*.9),t2=texture2D(uNoise,tu*3.7);vec2 dn=(t1.ba+t2.ba-1.)*vM.a*1.3;
+vec3 tx=normalize(dFdx(vP)+1e-6);normal=normalize(normal+(viewMatrix*vec4(dn.x,dn.y*.6,dn.y,0.)).xyz);}`;
+const VM = { vdef: 'attribute vec4 aM;varying vec4 vM;varying vec3 vP;', begin: '#include <begin_vertex>\nvM=aM;vP=position;', fdef: 'varying vec4 vM;varying vec3 vP;' };
+const matModelo = (extra = {}, par = {}) => remenda(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...par }), {
+  ...VM, fdef: VM.fdef + 'uniform vec3 uTinta;uniform float uTintaF;', un: { uTinta: { value: new C3(1, 0, 0) }, uTintaF: { value: 0 } },
+  cor: 'diffuseColor.rgb*=.8+.45*texture2D(uNoise,vP.xy*2.1+vP.z*1.7).g*vM.a+.1*(1.-vM.a);diffuseColor.rgb=mix(diffuseColor.rgb,uTinta,uTintaF);',
+  rough: 'roughnessFactor=clamp(vM.r+(texture2D(uNoise,vP.xz*1.7+vP.y).g-.5)*.3*vM.a-uWet*.35,.08,1.);', metal: 'metalnessFactor=vM.g;', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vM.b*5.;', fnorm2: DETALHE, rim: .35, ...extra
+});
+const mSolido = matModelo();
+const mFolhaDe = tex => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento: .0009, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
+
+const MOD = {}; // nome -> {partes:[{nome,pai,pivo,geo,folha}], col}
+function leModelos(json, b64) {
+  const s = atob(b64), n = s.length, bin = new Uint8Array(n); for (let i = 0; i < n; i++) bin[i] = s.charCodeAt(i);
+  const buf = bin.buffer;
+  for (const nome in json) {
+    const m = json[nome]; MOD[nome] = { col: m.col || [], os: m.os, partes: m.p.map(p => {
+      const g = new THREE.BufferGeometry(), nv = p.nv; let o = p.o;
+      const qz = new Int16Array(buf, o, nv * 4), pos = new Float32Array(nv * 3); o += nv * 8;
+      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = qz[i * 4 + k] / 32767 * p.s;
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const n8 = new Int8Array(buf, o, nv * 4), nr = new Float32Array(nv * 3); o += nv * 4;
+      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) nr[i * 3 + k] = n8[i * 4 + k] / 127;
+      g.setAttribute('normal', new THREE.BufferAttribute(nr, 3));
+      const c8 = new Uint8Array(buf, o, nv * 4), cr = new Float32Array(nv * 3); o += nv * 4;
+      for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) { const v = c8[i * 4 + k] / 255; cr[i * 3 + k] = v * v; }
+      g.setAttribute('color', new THREE.BufferAttribute(cr, 3));
+      const extra = new Uint8Array(buf, o, nv * 4); o += nv * 4;
+      if (p.f) { const uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = extra[i * 4] / 255; uv[i * 2 + 1] = extra[i * 4 + 1] / 255; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+      else g.setAttribute('aM', new THREE.BufferAttribute(extra, 4, true));
+      if (m.os) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4)); o += nv * 4; g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; }
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, p.ni), 1)); g.computeBoundingSphere();
+      return { nome: p.n, pai: p.pai, pivo: p.pv, geo: g, folha: !!p.f };
+    }) };
+  }
+}
+// cria uma árvore de objetos articulada a partir do modelo
+function instancia(nome, mat = mSolido, sombra = true) {
+  const m = MOD[nome]; if (!m) throw new Error('modelo ausente: ' + nome);
+  const raiz = new THREE.Group(), j = {}, piv = {};
+  if (m.os) { const os = []; for (const [n, pai, pv] of m.os) { const b = new THREE.Bone(), pp = pai ? piv[pai] : [0, 0, 0]; b.name = n; b.position.set(pv[0] - pp[0], pv[1] - pp[1], pv[2] - pp[2]); b.userData.p0 = b.position.clone(); piv[n] = pv; j[n] = b; (pai ? j[pai] : raiz).add(b); os.push(b); } const me = new THREE.SkinnedMesh(m.partes[0].geo, mat); me.castShadow = sombra; me.receiveShadow = true; me.frustumCulled = false; raiz.add(me); raiz.updateMatrixWorld(true); me.bind(new THREE.Skeleton(os), new THREE.Matrix4()); return { raiz, j, malha: me, piv }; }
+  for (const p of m.partes) { const g = new THREE.Group(); j[p.nome] = g; piv[p.nome] = p.pivo; const pp = p.pai ? piv[p.pai] : [0, 0, 0]; g.position.set(p.pivo[0] - pp[0], p.pivo[1] - pp[1], p.pivo[2] - pp[2]); g.userData.p0 = g.position.clone(); (p.pai ? j[p.pai] : raiz).add(g); const me = new THREE.Mesh(p.geo, mat); me.castShadow = sombra; me.receiveShadow = true; g.add(me); }
+  return { raiz, j };
+}
+const geoDe = (nome, i = 0) => MOD[nome].partes[i].geo;
+function pose(h, alvo, k) { // alvo: {junta:[x,y,z]}
+  for (const n in h.j) { const o = h.j[n], a = alvo[n]; const r = o.rotation, x = a ? a[0] || 0 : 0, y = a ? a[1] || 0 : 0, z = a ? a[2] || 0 : 0; r.x += (x - r.x) * k; r.y += (y - r.y) * k; r.z += (z - r.z) * k; }
+}
+
+// texturas de folha (desenhadas aqui)
+function texFolha(tipo) {
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(tipo * 31 + 3);
+  const folha = (px, py, a, l, w, t) => { x.save(); x.translate(px, py); x.rotate(a); const g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, `rgb(${t - 50},${t - 50},${t - 50})`); g.addColorStop(1, `rgb(${t},${t},${t})`); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l * .45, -w, l, 0); x.quadraticCurveTo(l * .45, w, 0, 0); x.fill(); x.strokeStyle = `rgba(255,255,255,.25)`; x.beginPath(); x.moveTo(0, 0); x.lineTo(l * .9, 0); x.stroke(); x.restore(); };
+  if (tipo === 0) for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 44; folha(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, a + (r() - .5) * 2, 15 + r() * 10, 5 + r() * 4, 175 + r() * 80 | 0); }
+  if (tipo === 1) for (let i = 0; i < 40; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 46, t = 200 + r() * 55 | 0; for (let k = 0; k < 5; k++) { x.fillStyle = `rgb(${t},${t - 8},${t})`; x.beginPath(); x.ellipse(64 + Math.cos(a) * d + Math.cos(k * 1.257) * 4, 64 + Math.sin(a) * d + Math.sin(k * 1.257) * 4, 4.6, 3.6, k * 1.257, 0, TAU); x.fill(); } }
+  if (tipo === 2) { for (let i = 0; i < 90; i++) { const a = r() * TAU, d = r() * 20; folha(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, a + (r() - .5) * .5, 26 + r() * 16, 2.2, 150 + r() * 100 | 0); } }
+  if (tipo === 3) for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * .38; for (let i = 0; i < 13; i++) { const d = 8 + i * 7.5; for (const l of [-1, 1]) folha(64 + Math.cos(a) * d, 122 + Math.sin(a) * d, a + l * 1.1, 17 - i * .8, 5.5, 150 + i * 7); } }
+  if (tipo === 4) for (let i = 0; i < 9; i++) folha(64 + (i - 4) * 11, 140, -Math.PI / 2 + (r() - .5) * .16, 150 + r() * 20, 11 + r() * 6, 170 + r() * 80 | 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
