@@ -54,7 +54,7 @@ def casco_navio(m,pos=(0,0,0),rot=(0,0,0),e=1.0,cor='#5a4030',quebra=0):
     for i,(A,B) in enumerate(zip(an,an[1:])): [bm.faces.new([A[k],B[k],B[k+1],A[k+1]]) for k in range(8) if not(quebra and (i*7+k*3)%11 in(2,5))]
     if not quebra: bm.faces.new(an[0])
     bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=2,use_grid_fill=True); f=lambda P,N:lin(cor)*(.62+.6*((np.floor(P@np.array([.0,1,.0])*5.2/e)%2))[:,None]*.5+.25)
-    m.add(finaliza(bm,f,(.85,0,0,1),40,[('SOLIDIFY',dict(thickness=.14))],T))
+    m.add(finaliza(bm,f,MAD,40,[('SOLIDIFY',dict(thickness=.14))],T))
     for i in range(1,len(L)-1):
         z,w,h,b=L[i]; q=[T@Vector(p) for p in((-w*1.04,h+.15,z),(-w*1.07,h*.6,z),(-w*.85,h*.26+b*.5,z),(0,b*.5-.2,z),(w*.85,h*.26+b*.5,z),(w*1.07,h*.6,z),(w*1.04,h+.15,z))]; m.tubo(q,.11*e,'#3a2a20',MAD,5)
     for s in(-1,1): m.tubo([T@Vector((s*w*1.04,h+.08,z)) for z,w,h,b in L],.13*e,'#7d5a3a',MAD,6)
@@ -66,7 +66,7 @@ def cenario():
     for i in range(8): a=i/8*TAU; m.box((1.0,1.6,.5),(math.cos(a)*6.3,.7,math.sin(a)*6.3),'#4c5a5e',PEDRA,rot=(0,-math.degrees(a)+90,0),bev=.12); m.box((.5,.9,.1),(math.cos(a)*6.58,.75,math.sin(a)*6.58),'#ff7a4a',GLOW(.5),rot=(0,-math.degrees(a)+90,0),bev=.03)
     m.torno([(1.6,1.9),(1.7,2.5),(1.2,2.9),(1.2,4.2),(1.5,4.4),(1.5,4.8),(0,4.8)],'#8d6a34',(.5,.9,0,.8),seg=18); m.c('c',0,0,6.2,-3,.55); m.c('c',0,0,3.6,-3,1.9); m.c('c',0,0,1.5,1,4.8); exporta(m)
     for k,c in enumerate(CR[:4]):
-        m=Modelo('coral%d'%k,.9,.55); c2=lin(c)*.35; gg=lambda y1:(lambda P,N:c2+(lin(c)-c2)*np.clip(P[:,1:2]/y1,0,1))
+        m=Modelo('coral%d'%k,.9,.3 if k==2 else .55); c2=lin(c)*.35; gg=lambda y1:(lambda P,N:c2+(lin(c)-c2)*np.clip(P[:,1:2]/y1,0,1))
         if k==0:
             def ramo(p,d,r,n):
                 q=p+d*(1.15*r/.22); a=[m.tubo([p,(p+q)/2+Vector((R.uniform(-.1,.1),0,R.uniform(-.1,.1))),q],[r,r*.9,r*.75],gg(5),(.7,0,.02,.7),7)]
@@ -75,30 +75,65 @@ def cenario():
                 else: a.append(m.eli(r*.95,q,'#ffe0c8',(.6,0,.12,.3),sub=1))
                 return a
             m.funde(ramo(Vector((0,-.3,0)),Vector((0,1,0)),.34,4),.085,2300,1,ang=60)
-        if k==1: [m.funde([m.torno([(.16,-.3),(.22,.8*h),(.34,1.0*h),(.4,1.05*h)],gg(3),(.7,0,.02,.6),pos=(x,0,z),seg=16,esp=.06,rot=(x*7,0,-z*7))],.06,420,1) for x,z,h in((0,0,3.0),(.62,.2,2.1),(-.5,.35,2.5),(.1,-.6,1.7),(-.35,-.5,1.1),(.5,-.5,1.3))]
-        if k==2:
-            bm=bmesh.new(); 
-            def leque(a0,s,rz):
-                g=[]
-                for i in range(9): t=(i/8-.5)*2.1; g.append([bm.verts.new((math.cos(rz)*math.sin(t)*r*s,math.cos(t)*r*s-.2,math.sin(rz)*math.sin(t)*r*s+.22*math.sin(t*4+r*3)*r/3)) for r in(.15,1,1.9,2.6+.25*(i%2),3.0+.35*(i%2))])
-                [bm.faces.new([g[i][j],g[i][j+1],g[i+1][j+1],g[i+1][j]]) for i in range(8) for j in range(4)]
-            leque(0,1,.2); leque(0,.75,1.4); leque(0,.6,-.7); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=1,use_grid_fill=True); m.add(finaliza(bm,lambda P,N:gg(3)(P,N)*(.55+.65*(np.sin(np.arctan2(P[:,0],P[:,1]+.2)*46)>0))[:,None],(.7,0,.04,.6),60,[('SOLIDIFY',dict(thickness=.05))]))
-        if k==3: m.funde([pedra(m,(1.3,.9,1.2),(0,.4,0),gg(1.2),am=.12,fr=6,sub=3),pedra(m,(.7,.6,.7),(1.1,.25,.5),gg(1.2),am=.14,fr=7,sub=3)],.07,1100,0,ang=60)
+        if k==1: # esponja-tubo: anéis de crescimento e boca torta
+            for x,z,h in((0,0,3.0),(.62,.2,2.1),(-.5,.35,2.5),(.1,-.6,1.7),(-.35,-.5,1.1),(.5,-.5,1.3)):
+                q=[(.15,-.3)]+[(.17+.17*t**1.5+.028*math.sin(t*h*9+x*7),h*t) for t in np.linspace(.06,.93,9)]+[(.40,h*.99),(.435,h*1.03),(.36,h*1.035),(.27,h*.96),(.22,h*.8)]
+                m.torno(q,lambda P,N,h=h:(lin('#5b2f2a')+(lin('#c4694c')-lin('#5b2f2a'))*np.clip(P[:,1:2]/h,0,1)**.8)*(.8+.3*np.sin(P[:,1:2]*9+x*7)),(.75,0,.0,.8),pos=(x,0,z),rot=(x*9,0,-z*9),seg=14,ond=.055,nond=5,fecha=False,ang=65)
+        if k==2: # coral-alface: folhas onduladas de borda clara, saindo de um pé só
+            Q=random.Random(41)
+            def folha(a,W,H,cur,y0=-.25,NU=20,NV=4): # leque arredondado: ângulo x raio
+                bm=bmesh.new(); d=Vector((math.cos(a),0,math.sin(a))); t=Vector((-d.z,0,d.x)); f1,f2=Q.uniform(0,TAU),Q.uniform(0,TAU); fr=Q.choice((3,4)); g=[]
+                for i in range(NU+1):
+                    u=i/NU*2-1; th=u*1.42; r=[]
+                    for j in range(NV+1):
+                        v=(j/NV)**.85*(1-.38*abs(u)**7); bor=1+.055*math.sin(th*6.5+f1)*v*v; la=W*v*bor*math.sin(th)*1.02; alt=H*v*bor*(math.cos(th)*.86+.14); on=(math.sin(th*fr+f2)*.26*v**1.4+math.sin(th*fr*2.1+f1)*.15*v**2.6)*W/1.4
+                        r.append(bm.verts.new(d*(.06+cur*v**1.7*(.55+.45*math.cos(th))+on)+t*la+Vector((0,y0+alt,0))))
+                    g.append(r)
+                for i in range(NU):
+                    for j in range(NV): bm.faces.new([g[i][j],g[i][j+1],g[i+1][j+1],g[i+1][j]])
+                def cor(P,N):
+                    e=np.linalg.norm(P*np.array([.75,1,.75])-np.array([0,y0,0]),axis=1)[:,None]/H; x=(P@np.array(t))[:,None]; an=np.arctan2(x,P[:,1:2]-y0+.4)
+                    c=lin('#6b2c4a')+(lin('#c25f82')-lin('#6b2c4a'))*np.clip(e*1.25-.1,0,1); c=c*(.82+.22*np.sin(an*42)); return c+(lin('#eec0ae')-c)*np.clip((e-.74)/.26,0,1)**1.6*.8
+                m.add(finaliza(bm,cor,(.72,0,.01,.7),75,[('SOLIDIFY',dict(thickness=.045,offset=0))]))
+            for a,W,H,cur in((.2,1.5,2.75,.35),(1.55,1.25,2.35,.75),(2.75,1.35,2.6,.6),(3.95,1.2,2.1,.95),(5.2,1.3,2.4,.8)): folha(a,W,H,cur)
+            for a,W,H,cur in((.9,.85,1.25,1.25),(3.3,.8,1.15,1.3),(4.7,.8,1.0,1.2)): folha(a,W,H,cur,NU=12,NV=3)
+        if k==3: # coral-cérebro: gomos juntos, sulco escuro
+            Q=random.Random(17); B=[pedra(m,(1.05,.62,1.0),(0,.2,0),gg(1),am=.06,fr=3,sub=3)]
+            for i in range(17):
+                a=i*2.4; r=.98*math.sqrt((i+.4)/17); s0=Q.uniform(.34,.52)*(1.12-.35*r); B.append(m.eli((s0,s0*.85,s0),(math.cos(a)*r*1.02,.16+.72*math.sqrt(max(0,1-r*r*.86)),math.sin(a)*r*.98),gg(1),PEDRA,sub=2,am=.05,fr=8))
+            co=lambda P,N:(lin('#4b4030')+(lin('#a98a58')-lin('#4b4030'))*np.clip(P[:,1:2]/1.1+.2,0,1))*(.86+.2*np.sin(P[:,0:1]*17+3*np.sin(P[:,2:3]*7))*np.sin(P[:,2:3]*15+2*np.sin(P[:,1:2]*9)))
+            r=m.funde(B,.055,1500,1,ang=70); r[2][:]=co(r[0],r[1]); r[3][:]=np.array((.85,0,0,.9))
         if k in(0,1): m.c('c',0,0,.5,-1,2.2)
         if k==3: m.c('c',0,0,1.2,-1,1.15)
         exporta(m)
-    m=Modelo('alga',0); bm=None
-    for i in range(5):
-        a=i*1.3; x,z=math.cos(a)*.6,math.sin(a)*.6; h=R.uniform(20,30); m.tubo([(x,-1,z),(x*1.2,h*.35,z*1.2),(x*.9,h*.7,z*.9),(x,h,z)],[.05,.045,.035,.012],'#4c6a34',(.6,0,0,.3),6,False); q=[]
-    m.p('folhas',folha=True); q=[]
-    for i in range(5):
-        a=i*1.3; x,z=math.cos(a)*.6,math.sin(a)*.6
-        for k in range(17): y=1.5+k*1.6+R.uniform(-.4,.4); b=R.uniform(0,TAU); d=Vector((math.cos(b),.45,math.sin(b))); l=Vector((-math.sin(b),0,math.cos(b)))*.42; p=Vector((x,y,z)); t=p+d*2.3; q.append(([p-l,p+l,t+l,t-l],(d+Vector((0,.8,0))).normalized(),lin(R.choice(['#7d9a3a','#a5b04a','#5f8a3a']))))
-    m.folhas(q); exporta(m)
-    m=Modelo('alga_l',0); m.tubo([(0,-1,0),(0,25,0)],[.16,.05],'#5f7a34',(.6,0,0,.3),3,False); m.p('folhas',folha=True); m.folhas([([Vector((-1.6*c,2+k*8,-1.6*s)),Vector((1.6*c,2+k*8,1.6*s)),Vector((1.6*c,10+k*8,1.6*s)),Vector((-1.6*c,10+k*8,-1.6*s))],(0,1,.3),lin('#7d9a3a')) for k in range(3) for c,s in((1,0),(0,1))]); exporta(m)
+    for i in range(5): R.uniform(20,30)
+    for i in range(85): R.uniform(-.4,.4); R.uniform(0,TAU); R.choice(CR) # mantém a sequência de sorteios das peças seguintes
+    # alga-bambu: colmos em S com nós, folhas de borda ondulada que caem e uma penca de boias de ar
+    m=Modelo('alga',0); Q=random.Random(23); m.p('corpo'); T=[]
+    for i,h in enumerate((27.5,22,25,15.5,19)):
+        a=i*2.51+.3; r=.18+.42*(i%3)/2; f=Q.uniform(0,TAU); ab=Q.uniform(.5,1.5); T.append((lambda t,a=a,r=r,f=f,ab=ab,h=h:Vector((math.cos(a)*(r+ab*t**1.3)+.75*math.sin(t*5.2+f)*t**.7,h*t-1*(1-t),math.sin(a)*(r+ab*t**1.3)+.75*math.cos(t*4.3+f)*t**.7)),h,a))
+        n=9; m.tubo([T[-1][0](k/(n-1)) for k in range(n)],[.075*(1-.75*k/(n-1))*(1.0+.12*(k%2)) for k in range(n)],lambda P,N:lin('#2c3a26')+(lin('#6d7440')-lin('#2c3a26'))*np.clip(P[:,1:2]/24,0,1),(.6,0,0,.3),4,False,ang=80)
+    m.p('folhas',folha=True); P=[];N=[];C=[];M=[]
+    for c,h,a in T:
+        n=round(h*.62); f=Q.uniform(0,TAU)
+        for k in range(n):
+            t=.07+.93*(k+.5)/n; p=c(t); b=f+k*2.05+Q.uniform(-.4,.4); L=(1.25+1.35*math.sin(min(1,t*1.15)*math.pi)**.7)*Q.uniform(.75,1.2); d=Vector((math.cos(b),0,math.sin(b))); l=Vector((-d.z,0,d.x))*L*.17; so=Q.uniform(.25,.75); tq=Q.uniform(-.5,.5)
+            S=[p,p+d*L*.52+Vector((0,L*.30*so,0)),p+d*L*.93+Vector((0,L*(.16*so-.30),0))]; w=[.55,1.25,.9]; cor=lin(Q.choice(['#59683a','#7d7f43','#4c6a4c','#8a7c46','#5e7a5a','#6c5a3a']))*Q.uniform(.8,1.15)*(.62+.5*t)
+            for j in range(2):
+                e=[S[j]-l*w[j],S[j]+l*w[j]+Vector((0,tq*.12*j,0)),S[j+1]+l*w[j+1]+Vector((0,tq*.12*(j+1),0)),S[j+1]-l*w[j+1]]; uv=[(0,j/2),(1,j/2),(1,j/2+.5),(0,j/2+.5)]; no=(d*.55+Vector((0,.85,0))).normalized()
+                for q in(0,1,2,0,2,3): P.append(tuple(e[q])); N.append(tuple(no)); C.append(cor*(1 if q in(0,1) and j==0 else 1.12)); M.append((*uv[q],0,0))
+    m.cur['ch'].append([np.array(P),np.array(N),np.array(C),np.array(M,float)]); exporta(m)
+    # versão de longe: a planta inteira pintada em duas tiras curvas cruzadas
+    m=Modelo('alga_l',0); m.p('folhas',folha=True); P=[];N=[];C=[];M=[]; n=4
+    for g,(ca,sa) in enumerate(((1,.25),(-.25,1))):
+        pt=lambda s,t:(ca*2.5*s-sa*.55*math.sin(t*3.4+g)*t,-1+28.5*t,sa*2.5*s+ca*.55*math.sin(t*3.4+g)*t)
+        for j in range(n):
+            e=[pt(-1,j/n),pt(1,j/n),pt(1,(j+1)/n),pt(-1,(j+1)/n)]; uv=[(0,j/n),(1,j/n),(1,(j+1)/n),(0,(j+1)/n)]
+            for q in(0,1,2,0,2,3): P.append(e[q]); N.append((0,.9,.3)); C.append(lin('#6c7343')*(.55+.6*uv[q][1])); M.append((*uv[q],0,0))
+    m.cur['ch'].append([np.array(P,float),np.array(N,float),np.array(C),np.array(M,float)]); exporta(m)
     for i in range(3): m=Modelo('rocha%d'%i,1.2,.5); m.funde([pedra(m,(1.2,.9+.4*i,1.0),(0,.35,0),'#b8b8b0',am=.2,fr=1.3+i*.4),pedra(m,(.7,.6,.8),(.8-i*.6,.15,.3),'#a7a79f',am=.2,fr=2)],.12,300,0,ang=30); m.c('c',0,0,1.05,-1,1.0+.4*i); exporta(m)
     m=Modelo('concha',.4,.5); [m.torno([(0,0),(.16,.1),(.5,.62),(.55,.72)],listras('#f3dcc0','#e8a58a',passo=.09),(.35,0,0,.2),pos=(0,.1,s*.02),rot=(s*(35),0,0),seg=22,ell=.3,ond=.05,nond=11,esp=.03) for s in(1,-1)]; m.eli(.13,(0,.24,.12),'#fff4e8',GLOW(.45),sub=3); exporta(m)
-    m=Modelo('anemona',.3,.45); m.torno([(.3,-.1),(.34,.12),(.26,.2),(0,.18)],'#b23a5e',PELE,seg=14); [m.tubo([(math.cos(a)*r,.16,math.sin(a)*r),(math.cos(a)*r*1.5,.42,math.sin(a)*r*1.5),(math.cos(a)*r*2.1,.55+.1*math.sin(i),math.sin(a)*r*2.1)],[.03,.028,.034],'#ff9ab8',(.5,0,.14,.1),5) for i,(a,r) in enumerate((i*2.4,.08+.2*math.sqrt(i/26)) for i in range(26))]; exporta(m)
+    m=Modelo('anemona',.3,.45); m.torno([(.3,-.1),(.34,.12),(.26,.2),(0,.18)],grad('#4a2436','#a34d63',-.1,.2),PELE,seg=14,ond=.05,nond=7); [m.tubo([(math.cos(a)*r,.16,math.sin(a)*r),(math.cos(a)*r*1.5,.42,math.sin(a)*r*1.5),(math.cos(a)*r*2.1,.55+.1*math.sin(i),math.sin(a)*r*2.1)],[.034,.024,.013],grad('#b5566e','#f3b9b0',.16,.62),(.5,0,.07,.1),5) for i,(a,r) in enumerate((i*2.4,.08+.2*math.sqrt(i/26)) for i in range(26))]; exporta(m)
     # farol de descanso
     m=Modelo('farol',.8,.55); m.torno([(.75,-.6),(.7,.1),(.45,.25),(.32,.4),(.28,2.4),(.4,2.55),(.42,2.7),(.2,2.75)],listras('#4f6266','#5f7478',passo=.24),PEDRA,seg=16); [m.tubo([(math.cos(a)*.3,2.7,math.sin(a)*.3),(math.cos(a)*.42,3.1,math.sin(a)*.42),(math.cos(a)*.12,3.65,math.sin(a)*.12)],.03,'#d8a24a',BRONZE,6) for a in(i/6*TAU for i in range(6))]; m.torno([(.14,3.6),(.2,3.66),(.0,3.95)],'#d8a24a',BRONZE,seg=12); m.c('c',0,0,.5,-1,3.6); exporta(m)
     m=Modelo('chama',0); m.eli((.25,.31,.25),(0,3.12,0),'#8ffcf0',GLOW(.9),sub=2); exporta(m)
