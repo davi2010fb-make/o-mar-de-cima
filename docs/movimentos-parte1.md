@@ -37,7 +37,7 @@ Todos os sons desta parte são gerados por código no próprio jogo. Nenhum arqu
 
 O jogador viu pernas tortas e abertas e corpo travado. Estava certo: a conferência anterior olhava quase só de lado.
 
-- Pés a cerca de 9 cm um do outro andando (antes 20 cm), joelhos e pontas dos pés para a frente, também em curva e com a espada na mão.
+- Distância lateral entre os pés andando: de 20 para 14 a 15 cm. Entre os joelhos: de 25 para 16 cm. Com a espada na mão, o pior caso, os joelhos foram de até 39 para 17 cm. Medido com `cmp.py`, entre os ossos.
 - Quadril e ombros giram e inclinam em sentidos opostos; cada passo varia um pouco.
 - Tronco, cabeça, braços e mãos seguem por molas: chegam com atraso e passam um pouco do ponto.
 - Cabeça e ombros entram na curva antes do quadril.
