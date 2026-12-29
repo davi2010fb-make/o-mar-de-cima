@@ -19,7 +19,7 @@ function ferePlayer(d, x, z, o = {}) {
   P.hp = Math.max(0, P.hp - d * (G.facil ? .6 : 1)); P.dano = 1; P.inv = .55; P.atk = null; P.gancho = null; P.cura = 0; P.tonta = o.forte ? .6 : .28; { const c2 = Math.cos(P.yaw), s2 = Math.sin(P.yaw), ux = -dx / l, uz = -dz / l; P.dorDir = [(ux * c2 - uz * s2) * P.s, ux * s2 + uz * c2]; } Som.dano(); tremor(o.forte ? .6 : .35); vibra(.8, 160); G.parada = Math.max(G.parada, .06); P.vel.x = dx / l * (o.forte ? 10 : 5); P.vel.z = dz / l * (o.forte ? 10 : 5); if (o.forte && P.est === 'chao') { P.vel.y = P.s * 6; P.est = 'ar'; } if (P.hp <= 0) morre(); return 'dano';
 }
 function ganhaPr(v) { P.prX += v; while (P.prX >= 1 && P.pr < P.prM) { P.prX -= 1; P.pr++; Som.sininho(); } if (P.pr >= P.prM) P.prX = Math.min(P.prX, 0); }
-function morre() { if (P.est === 'morta') return; P.est = 'morta'; P.tm = 0; Som.morte(); setTimeout(() => UI.abre('morte'), 1500); }
+function morre() { if (P.est === 'morta') return; P.est = 'morta'; P.tm = 0; Som.morte(); depois(1.5, () => UI.abre('morte')); }
 function renasce() { P.hp = P.hpM; P.soro = P.soroM; P.ar = 100; P.est = 'chao'; P.s = 1; P.vel.set(0, 0, 0); P.tonta = 0; const l = LAMPADAS[P.ult ?? -1]; if (l) P.pos.set(l.x + 1.6, H(l.x + 1.6, l.z) + .1, l.z); else P.pos.set(INICIO.x, H(INICIO.x, INICIO.z), INICIO.z); cam.alvo.copy(P.pos); P.inv = 2; reiniciaLuta(); UI.fecha(); }
 // ----- golpes -----
 const GOLPES = [ // tipo, dano, duração, alcance, meio-ângulo, postura
