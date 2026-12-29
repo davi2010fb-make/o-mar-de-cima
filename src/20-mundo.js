@@ -7,7 +7,7 @@ const ANCORAS = [{ x: -360, z: 40, n: 'Âncora de Coral' }, { x: 370, z: 40, n: 
 const VILA = { x: 0, z: 370, r: 46 }, INICIO = { x: 24, z: 492 };
 const LAMPADAS = [{ x: 9, z: 352, n: 'Quilha' }, { x: -205, z: 150, n: 'Beira do Coral' }, { x: -330, z: 95, n: 'Âncora de Coral' }, { x: 205, z: 160, n: 'Primeiro Naufrágio' }, { x: 335, z: 95, n: 'Âncora dos Afogados' }, { x: 60, z: -210, n: 'Costelas' }, { x: 40, z: -330, n: 'Âncora do Espelho' }, { x: 0, z: 66, n: 'Portão do Trono' }];
 const TRILHAS = [[[24, 492], [14, 430], [0, 385]], [[0, 370], [-90, 270], [-205, 150], [-300, 90], [-350, 60]], [[0, 370], [100, 270], [205, 160], [300, 90], [355, 60]], [[0, 370], [0, 210], [0, 66], [0, 20]], [[-205, 150], [-170, -40], [-110, -190], [0, -260], [30, -330], [15, -375]], [[205, 160], [180, -40], [100, -180], [0, -260]]];
-const PADS = [{ ...INICIO, r: 10, f: 26 }, { ...VILA, f: 30, h: 13 }, ...ANCORAS.map((a, i) => ({ x: a.x, z: a.z, r: 32, f: 26, h: i === 2 ? 2.7 : undefined })), { x: TRONO.x, z: TRONO.z, r: 50, f: 30, h: 24 }, ...LAMPADAS.map(a => ({ x: a.x, z: a.z, r: 7, f: 12 })), { x: 250, z: 128, r: 16, f: 14 }, { x: 420, z: 140, r: 16, f: 14 }, { x: -110, z: -300, r: 34, f: 20, h: 2.6 }];
+const PADS = [{ ...INICIO, r: 10, f: 26 }, { ...VILA, f: 30, h: 13 }, { x: 415, z: 235, r: 42, f: 18, h: 21 }, { x: 430, z: -140, r: 19, f: 14, h: 18 }, { x: 222, z: 234, r: 11, f: 10, h: 18.5 }, { x: 290, z: -196, r: 8, f: 9 }, ...ANCORAS.map((a, i) => ({ x: a.x, z: a.z, r: 32, f: 26, h: i === 2 ? 2.7 : undefined })), { x: TRONO.x, z: TRONO.z, r: 50, f: 30, h: 24 }, ...LAMPADAS.map(a => ({ x: a.x, z: a.z, r: 7, f: 12 })), { x: 250, z: 128, r: 16, f: 14 }, { x: 420, z: 140, r: 16, f: 14 }, { x: -110, z: -300, r: 34, f: 20, h: 2.6 }];
 // colunas de água que sobe: elevadores até o oceano
 const CORRENTES = [[30, 330], [-250, 190], [-400, 120], [260, 200], [410, 110], [-60, -230], [90, -350], [0, 120], [-130, 60], [140, 50]].map(([x, z]) => ({ x, z, r: 4.5 }));
 // ilhas suspensas: dá para andar em cima e, com a gravidade virada, embaixo
@@ -39,12 +39,13 @@ async function geraTerreno(prog) {
   const dt = (d, f, t, cs) => { const x = new THREE.DataTexture(d, NV, NV, f, t); if (cs) x.colorSpace = THREE.SRGBColorSpace; if (t !== THREE.FloatType) { x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearFilter; } x.unpackAlignment = f === THREE.RedFormat && t !== THREE.FloatType ? 1 : 4; x.needsUpdate = true; return x; };
   U.uH.value = dt(HM, THREE.RedFormat, THREE.FloatType); U.uCol.value = dt(corTex, THREE.RGBAFormat, THREE.UnsignedByteType, true); U.uNrm.value = dt(nrmTex, THREE.RGBAFormat, THREE.UnsignedByteType); U.uMask.value = dt(mascara, THREE.RedFormat, THREE.UnsignedByteType);
 }
-function H(x, z) { // altura na mesma triangulação da malha
+let DENTRO = null, colAlvo = null; // interior carregado agora (null: mundo de fora) e grade que recebe colisores novos
+function H(x, z) { if (DENTRO) return -60; // altura na mesma triangulação da malha
   const gx = clamp((x + HS) / CEL, 0, NC - .001), gz = clamp((z + HS) / CEL, 0, NC - .001), i = gx | 0, j = gz | 0, fx = gx - i, fz = gz - j, k = idx(i, j), a = HM[k], b = HM[k + 1], c = HM[k + NV], d = HM[k + NV + 1];
   return fx + fz < 1 ? a + (b - a) * fx + (c - a) * fz : d + (c - d) * (1 - fx) + (b - d) * (1 - fz);
 }
 function nrm(x, z, o, e = 1.2) { const a = H(x - e, z) - H(x + e, z), b = H(x, z - e) - H(x, z + e); return o.set(a, 2 * e, b).normalize(); }
-const biomaEm = (x, z) => BIO[idx(clamp(Math.round((x + HS) / CEL), 0, NC), clamp(Math.round((z + HS) / CEL), 0, NC))];
+const biomaEm = (x, z) => DENTRO ? DENTRO.def.bioma : BIO[idx(clamp(Math.round((x + HS) / CEL), 0, NC), clamp(Math.round((z + HS) / CEL), 0, NC))];
 
 // ----- terreno em blocos com LOD, instanciado e recortado pelo campo de visão -----
 const GLH = `uniform highp sampler2D uH;uniform sampler2D uCol,uNrm,uMask,uLuz;uniform float uLamp;`, LZ = 'reflectedLight.indirectDiffuse*=lz.a;reflectedLight.indirectSpecular*=lz.a*lz.a;reflectedLight.directDiffuse*=.55+.45*lz.a;';
@@ -82,7 +83,7 @@ function atualizaTerreno(cam) {
 // ----- capim instanciado inteiramente na placa de vídeo -----
 let capim;
 function criaCapim() {
-  if (capim) { scene.remove(capim); capim.geometry.dispose(); }
+  if (capim) { capim.removeFromParent(); capim.geometry.dispose(); }
   const g = new THREE.InstancedBufferGeometry(), p = [], ix = [], r = rng(9);
   for (let b = 0; b < 7; b++) { const a = r() * TAU, ox = (r() - .5) * .55, oz = (r() - .5) * .55, h = .7 + r() * .45, w = .02 + r() * .014, o = p.length / 3, l = (r() - .5) * .5; for (const [t, k] of [[0, 1], [.5, .8]]) for (const s of [-1, 1]) p.push(ox + Math.cos(a) * w * s * k + Math.sin(a) * l * t * t, h * t, oz + Math.sin(a) * w * s * k - Math.cos(a) * l * t * t); p.push(ox + Math.sin(a) * l, h, oz - Math.cos(a) * l); ix.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const n = q.grama, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a[i * 4] = r(); a[i * 4 + 1] = r(); a[i * 4 + 2] = r(); a[i * 4 + 3] = r(); } g.setAttribute('aI', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
@@ -97,7 +98,7 @@ function criaCapim() {
       vec3 transformed=vec3(wp0.x+lp.x+bend.x,hAt(wp0+lp.xz)-.04+lp.y*(1.-.35*min(1.,length(bend)/max(al,.01))),wp0.y+lp.z+bend.y);vT=position.y;vLz=texture2D(uLuz,gu);vec3 bc=texture2D(uCol,gu).rgb;vC=bc*(.75+.5*aI.w)*mix(1.,1.+raj*.7,position.y);`,
     fdef: 'uniform float uLamp;varying float vT;varying vec3 vC;varying vec4 vLz;', ao: LZ, cor: 'vec4 lz=vLz;diffuseColor.rgb=vC*(.5+.95*vT);', fnorm: NAO_VIRA, rim: 0, emis: 'totalEmissiveRadiance+=vC*lz.rgb*uLamp*1.3;totalEmissiveRadiance+=vC*vT*uRim*(.12+1.1*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),5.));'
   });
-  capim = new THREE.Mesh(g, m); capim.frustumCulled = false; capim.receiveShadow = true; scene.add(capim);
+  capim = new THREE.Mesh(g, m); capim.frustumCulled = false; capim.receiveShadow = true; (DENTRO ? DENTRO.fora : scene).add(capim);
 }
 let mascSuja = 0;
 function cortaCapim(x, z, r, f = 0) { const ci = (x + HS) / CEL, cj = (z + HS) / CEL, R = Math.ceil(r / CEL); for (let j = Math.floor(cj - R); j <= cj + R + 1; j++) for (let i = Math.floor(ci - R); i <= ci + R + 1; i++) if (i >= 0 && j >= 0 && i < NV && j < NV && hyp(i - ci, j - cj) * CEL <= r) { const k = idx(i, j); if (mascara[k] > f * 255) { mascara[k] = f * 255; mascSuja = 1; } } }
@@ -105,9 +106,9 @@ function cortaCapim(x, z, r, f = 0) { const ci = (x + HS) / CEL, cj = (z + HS) /
 // ===== Colisores estáticos em grade =====
 const GC = 10, grade = new Map(), gk = (i, j) => i * 4096 + j;
 function addCol(c) { // c: {t:'c',x,z,r,y0,y1} | {t:'b'|'g'|'p',x,z,hw,hd,cs,sn,y0,y1,rise}
-  const R = c.t === 'c' ? c.r : hyp(c.hw, c.hd); c.R = R; for (let i = Math.floor((c.x - R + HS) / GC); i <= Math.floor((c.x + R + HS) / GC); i++) for (let j = Math.floor((c.z - R + HS) / GC); j <= Math.floor((c.z + R + HS) / GC); j++) { const k = gk(i, j); let a = grade.get(k); if (!a) grade.set(k, a = []); a.push(c); } return c;
+  const R = c.t === 'c' ? c.r : hyp(c.hw, c.hd); c.R = R; for (let i = Math.floor((c.x - R + HS) / GC); i <= Math.floor((c.x + R + HS) / GC); i++) for (let j = Math.floor((c.z - R + HS) / GC); j <= Math.floor((c.z + R + HS) / GC); j++) { const k = gk(i, j), g = colAlvo || (DENTRO ? DENTRO.grade : grade); let a = g.get(k); if (!a) g.set(k, a = []); a.push(c); } return c;
 }
-const perto = (x, z) => grade.get(gk(Math.floor((x + HS) / GC), Math.floor((z + HS) / GC))) || VAZIO, VAZIO = [];
+const perto = (x, z) => (DENTRO ? DENTRO.grade : grade).get(gk(Math.floor((x + HS) / GC), Math.floor((z + HS) / GC))) || VAZIO, VAZIO = [];
 function topoCol(c, x, z) { if (c.t === 'c') return c.y1; const dx = x - c.x, dz = z - c.z, lx = dx * c.cs - dz * c.sn, lz = dx * c.sn + dz * c.cs; if (c.t === 'g') return c.y1 + c.rise * Math.max(0, 1 - Math.abs(lz) / c.hd); if (c.t === 'p') return c.y1 + c.rise * Math.sin(clamp((lz + c.hd) / (2 * c.hd)) * Math.PI); return c.y1; }
 const _o = { d: 0, nx: 0, nz: 0 };
 function penetra(c, x, z, r) { // profundidade horizontal e normal
@@ -159,12 +160,12 @@ function atualizaVeg(cam, forca) {
 // ===== apoio para os dois sentidos da gravidade =====
 const topoI = (o, d) => o.y, baseI = (o, d) => o.y - o.b * Math.sqrt(Math.max(0, 1 - (d / o.r) ** 2)) - .6;
 function apoio(x, y, z, s, passo = .6) { // s=1: chão; s=-1: teto onde se pode andar
-  apoio.c = null; if (s > 0) { let h = H(x, z); for (const c of perto(x, z)) { if (penetra(c, x, z, 0).d < 0) continue; const t = topoCol(c, x, z); if (t <= y + passo && t > h) { h = t; apoio.c = c; } } for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r && o.y <= y + passo && o.y > h) { h = o.y; apoio.c = o; } } const tf = topoFisica(x, z, y + passo); if (tf > h) { h = tf; apoio.c = null; } return h; }
-  let h = 1e5; for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r) { const b = baseI(o, d); if (b >= y - passo && b < h) { h = b; apoio.c = o; } } } for (const c of perto(x, z)) { if (penetra(c, x, z, 0).d < 0 || c.y0 < H(x, z) + 1.5) continue; if (c.y0 >= y - passo && c.y0 < h) { h = c.y0; apoio.c = c; } } return h;
+  apoio.c = null; if (s > 0) { let h = H(x, z); for (const c of perto(x, z)) { if (penetra(c, x, z, 0).d < 0) continue; const t = topoCol(c, x, z); if (t <= y + passo && t > h) { h = t; apoio.c = c; } } if (!DENTRO) for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r && o.y <= y + passo && o.y > h) { h = o.y; apoio.c = o; } } const tf = topoFisica(x, z, y + passo); if (tf > h) { h = tf; apoio.c = null; } return h; }
+  let h = 1e5; if (!DENTRO) for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r) { const b = baseI(o, d); if (b >= y - passo && b < h) { h = b; apoio.c = o; } } } for (const c of perto(x, z)) { if (penetra(c, x, z, 0).d < 0 || c.y0 < H(x, z) + 1.5) continue; if (c.y0 >= y - passo && c.y0 < h) { h = c.y0; apoio.c = c; } } return h;
 }
 function empurraCol(p, r, alt, s, passo = .5) { empurraCol.c = null; const lo = s > 0 ? p.y + passo : p.y - alt, hi = s > 0 ? p.y + alt : p.y - passo; for (let k = 0; k < 2; k++) for (const c of perto(p.x, p.z)) { if (hi < c.y0) continue; if (lo >= topoCol(c, p.x, p.z)) continue; penetra(c, p.x, p.z, r); if (_o.d > 0) { p.x += _o.nx * _o.d; p.z += _o.nz * _o.d; empurraCol.c = c; empurraCol.nx = _o.nx; empurraCol.nz = _o.nz; } } return empurraCol.c; }
-const forcaCorrente = (x, y, z) => { for (const c of CORRENTES) if (hyp(x - c.x, z - c.z) < c.r && y < MAR + 1) return 1; return 0; };
-const dentroIlha = (x, y, z) => { for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r && y < o.y && y > baseI(o, d)) return o; } return null; };
+const forcaCorrente = (x, y, z) => { if (DENTRO) return DENTRO.sobeEm?.(x, y, z) || 0; for (const c of CORRENTES) if (hyp(x - c.x, z - c.z) < c.r && y < MAR + 1) return 1; return 0; };
+const dentroIlha = (x, y, z) => { if (DENTRO) return null; for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r && y < o.y && y > baseI(o, d)) return o; } return null; };
 function criaIlhas() {
   const P0 = [], N0 = [], C0 = [], M0 = [], IX = [], an = 40, topo = new C3(0x9fae78), topo2 = new C3(0xd8a58f), roc = new C3(0xa8887c), brilho = new C3(0x49d9cf);
   for (const o of ILHAS) { const L = [[0, 1], [.35, 1], [.7, 1], [.92, 1], [1, 1], [1, 0], [.94, 0], [.8, 0], [.6, 0], [.38, 0], [.18, 0], [0, 0]], b0 = P0.length / 3; L.forEach(([f, t], i) => { for (let k = 0; k <= an; k++) { const a = k / an * TAU, w = 1 + (f >= .9 ? (fbm(Math.cos(a) * 3 + o.x, Math.sin(a) * 3 + o.z, 3) - .5) * .16 : 0), d = f * o.r, x = o.x + Math.cos(a) * d * w, z = o.z + Math.sin(a) * d * w, y = t ? o.y : baseI(o, Math.min(d, o.r * .999)); P0.push(x, y, z); const c = t ? topo.clone().lerp(topo2, fbm(x * .15, z * .15, 2)) : roc.clone().multiplyScalar(.6 + .8 * fbm(x * .3, z * .3 + y * .2, 3)); C0.push(Math.sqrt(c.r) * 255, Math.sqrt(c.g) * 255, Math.sqrt(c.b) * 255, t ? 5 : 4); M0.push(230, 0, 0, 255); if (t) N0.push(0, 1, 0); else { const nv = new V3(Math.cos(a) * f * 1.1, -1.15 + f * .6, Math.sin(a) * f * 1.1).normalize(); N0.push(nv.x, nv.y, nv.z); } if (i && k < an) { const p = b0 + (i - 1) * (an + 1) + k, q2 = p + an + 1; IX.push(p, p + 1, q2, q2, p + 1, q2 + 1); } } }); }

@@ -20,7 +20,7 @@ const icone = a => `<span data-ic="${a}">${desenho(a)}</span>`;
 const leVaga = i => { let t = null; try { t = localStorage.getItem(VAGAS[i]); } catch (e) { } if (!t) return null; try { const s = JSON.parse(t); return Array.isArray(s.p) && Array.isArray(s.a) ? s : { ruim: 1 }; } catch (e) { return { ruim: 1 }; } };
 const guardaFunciona = () => { try { localStorage.setItem('mar-prova', '1'); localStorage.removeItem('mar-prova'); return true; } catch (e) { return false; } };
 const ultimaVaga = () => { let m = -1, k = -1; VAGAS.forEach((_, i) => { const s = leVaga(i); if (s && !s.ruim && (s.d || 0) > m) { m = s.d || 0; k = i; } }); return k; };
-const ondeFica = (x, z) => hyp(x - VILA.x, z - VILA.z) < 62 ? 'Vila da Quilha' : hyp(x - TRONO.x, z - TRONO.z) < 60 ? 'O Trono' : BIOMAS[biomaEm(x, z)].nome;
+const ondeFica = (x, z) => DENTRO ? DENTRO.def.n + (DENTRO.sala ? ', ' + DENTRO.sala.n : '') : hyp(x - VILA.x, z - VILA.z) < 62 ? 'Vila da Quilha' : hyp(x - TRONO.x, z - TRONO.z) < 60 ? 'O Trono' : BIOMAS[biomaEm(x, z)].nome;
 const tempoTxt = s => { const m = Math.round((s || 0) / 60); return m < 60 ? `${m} min` : `${m / 60 | 0} h ${m % 60} min`; };
 const quando = d => { if (!d) return 'data não registrada'; const x = new Date(d), h = new Date(), hm = x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); return x.toDateString() === h.toDateString() ? `hoje, ${hm}` : `${x.toLocaleDateString('pt-BR')}, ${hm}`; };
 const progresso = s => s.f ? 'História concluída' : s.e === 0 ? 'Começo da história' : s.e >= 2 ? 'O Trono está aberto' : `${s.a.length} de 3 âncoras`;
@@ -50,7 +50,7 @@ const PAGINAS = {
 };
 
 // ----- navegação -----
-const acaoAntiga = UI.acao, DO_TITULO = ['ajustes', 'controles', 'vagas', 'creditos', 'confirma']; const espera = ms => new Promise(r => setTimeout(r, ms));
+const acaoAntiga = UI.acao, DO_TITULO = ['provas', 'ajustes', 'controles', 'vagas', 'creditos', 'confirma']; const espera = ms => new Promise(r => setTimeout(r, ms));
 const FAZ = {
   volta: () => UI.voltar(1), ajustes: () => UI.abre('ajustes', 1), controles: () => { delete UI.aba.controles; UI.abre('controles', 1); }, creditos: () => UI.abre('creditos', 1), mapa: () => UI.abre('mapa', 1), carrega: () => { UI.modo = 'carregar'; UI.abre('vagas', 1); },
   aba(b) { const k = +b.dataset.i; if (UI.aba[UI.aberta] !== k) { UI.aba[UI.aberta] = k; UI.pinta(UI.aberta); } UI.foca(k, 1); Som.ui('move'); },
@@ -94,7 +94,7 @@ const entraNaVaga = i => { const s = leVaga(i); if (!s || s.ruim) return; mergul
 const novoNaVaga = i => mergulha(() => { try { localStorage.removeItem(VAGAS[i]); } catch (e) { } vaga = i; salvo = null; comeca(false); });
 
 // ----- tela de título -----
-function menuTitulo() { const u = ultimaVaga(), s = u >= 0 && leVaga(u), algum = VAGAS.some((_, i) => leVaga(i)); $('#menu').innerHTML = lista([s && ['cont', 'Continuar', `${ondeFica(s.p[0], s.p[2])}, ${tempoTxt(s.t)}`], ['joga', 'Novo jogo'], algum && ['carrega', 'Carregar'], ['ajustes', 'Opções'], ['creditos', 'Créditos']]) + `<div class="rod"><span class="so">${icone('ok')} Escolher</span></div>`; $('.ver').textContent = 'Versão 2.1' + (guardaFunciona() ? '' : '. Este aparelho não deixa salvar o progresso'); ajeitaLogo(); }
+function menuTitulo() { const u = ultimaVaga(), s = u >= 0 && leVaga(u), algum = VAGAS.some((_, i) => leVaga(i)); $('#menu').innerHTML = lista([s && ['cont', 'Continuar', `${ondeFica(s.p[0], s.p[2])}, ${tempoTxt(s.t)}`], ['joga', 'Novo jogo'], algum && ['carrega', 'Carregar'], ['provas', 'Provar o conteúdo novo'], ['ajustes', 'Opções'], ['creditos', 'Créditos']]) + `<div class="rod"><span class="so">${icone('ok')} Escolher</span></div>`; $('.ver').textContent = 'Versão 2.2' + (guardaFunciona() ? '' : '. Este aparelho não deixa salvar o progresso'); ajeitaLogo(); }
 function ajeitaLogo() { // a corrente cai do alto, prende no O e continua até o menu
   const h = $('#titulo h1'), b = $('#titulo h1 b'), m = $('#menu'); if (!b || $('#titulo').classList.contains('oculto')) return; m.style.marginLeft = ''; m.style.removeProperty('--ct'); const r = b.getBoundingClientRect(), hr = h.getBoundingClientRect(), x = document.createElement('canvas').getContext('2d'); x.font = getComputedStyle(b).font; const t = x.measureText('O'), base = r.top + t.fontBoundingBoxAscent, topo = base - t.actualBoundingBoxAscent, pe = base + t.actualBoundingBoxDescent, cx = r.left + r.width / 2; h.style.setProperty('--ox', cx - hr.left - 7 + 'px'); h.style.setProperty('--oy', topo - hr.top + 4 + 'px');
   const mr = m.getBoundingClientRect(); if (mr.top > pe) { m.style.marginLeft = Math.max(0, cx - mr.left - 16) + 'px'; m.style.setProperty('--ct', pe - mr.top - 5 + 'px'); }

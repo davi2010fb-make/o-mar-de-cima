@@ -45,8 +45,8 @@ function recolheRede() { let n = 0; for (const id in BL.red) { const q = BL.red[
 const naRede = () => Object.values(BL.red).reduce((a, b) => a + b, 0);
 // ----- quem deixa cair o quê -----
 function caiItem(e) {
-  if (G.teste || G.titulo || e.t === 'mare') return; const s = [], c = (id, p, q = 1) => { if (Math.random() < p) s.push([id, q]); }, b = biomaEm(e.pos.x, e.pos.z);
-  if (e.t === 'afogado') { c('rebite', .45); c('lona', .3); } else if (e.t === 'arpoador') { c('vidro', .4); c('lona', .35); } else if (e.t === 'baiacu') c('fel', .6); else if (e.t === 'capitao') { c('rebite', 1, 3); c('vidro', 1, 2); } else if (e.t === 'casco') c('ramo', 1, 4); if (e.t !== 'baiacu' && !e.c.chefe) { if (b === 1) c('ramo', .35); if (b === 3) c('cristal', .4); } for (const [id, q] of s) poeItem(id, q);
+  if (G.teste || G.titulo || e.t === 'mare' || e.t === 'moreia') return; const s = [], c = (id, p, q = 1) => { if (Math.random() < p) s.push([id, q]); }, b = biomaEm(e.pos.x, e.pos.z);
+  if (e.t === 'afogado') { c('rebite', .45); c('lona', .3); } else if (e.t === 'arpoador') { c('vidro', .4); c('lona', .35); } else if (e.t === 'baiacu') c('fel', .6); else if (e.t === 'capitao') { c('rebite', 1, 3); c('vidro', 1, 2); } else if (e.t === 'casco') c('ramo', 1, 4); else if (e.t === 'craqueiro') { c('breu', .6); c('rebite', .3); } else if (e.t === 'lume') { c('vidro', .5); c('breu', .2); } else if (e.t === 'cordame') c('cabo', .8); if (e.t === 'arpoador') c('cabo', .2); if (e.t !== 'baiacu' && !e.c.chefe) { if (b === 1) c('ramo', .35); if (b === 3) c('cristal', .4); } for (const [id, q] of s) poeItem(id, q);
 }
 const DA_ANCORA = ['coralina', 'cutelo', 'espinho']; function premioAncora(i, mudo) { poeItem('elo' + i, 1, 1); if (poeItem(DA_ANCORA[i], 1, mudo) && !mudo) depois(4.6, () => UI.dica(`${ITENS[DA_ANCORA[i]].n} está na bolsa. ${I.fonte === 'toque' ? 'Abra a Pausa e o Inventário' : `Aperte ${tecla('bolsa')}`} para equipar.`)); }
 // ----- baús: os três da vila e os escondidos pela ilha -----
