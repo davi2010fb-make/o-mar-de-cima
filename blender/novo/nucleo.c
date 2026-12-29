@@ -1,0 +1,11 @@
+#include <math.h>
+#include <stdlib.h>
+static inline float h3(int x,int y,int z){unsigned n=(unsigned)x*374761393u+(unsigned)y*668265263u+(unsigned)z*2147483647u;n=(n^(n>>13))*1274126177u;n^=n>>16;return (n&0xffffff)/16777216.0f;}
+static inline float vn(float x,float y,float z){int i=floorf(x),j=floorf(y),k=floorf(z);float a=x-i,b=y-j,c=z-k;a=a*a*a*(a*(a*6-15)+10);b=b*b*b*(b*(b*6-15)+10);c=c*c*c*(c*(c*6-15)+10);
+#define L(p,q,t) ((p)+((q)-(p))*(t))
+return L(L(L(h3(i,j,k),h3(i+1,j,k),a),L(h3(i,j+1,k),h3(i+1,j+1,k),a),b),L(L(h3(i,j,k+1),h3(i+1,j,k+1),a),L(h3(i,j+1,k+1),h3(i+1,j+1,k+1),a),b),c);}
+void fbm(const float*P,int n,float f,int o,float*r){for(int i=0;i<n;i++){float s=0,a=.5,t=0,q=f;for(int k=0;k<o;k++){s+=a*vn(P[i*3]*q+k*17.3f,P[i*3+1]*q+k*7.1f,P[i*3+2]*q-k*11.7f);t+=a;a*=.5f;q*=2.03f;}r[i]=s/t;}}
+// worley: r = F1, r2 = F2, id = valor aleatorio da celula
+void worley(const float*P,int n,float f,float*r,float*r2,float*id){for(int i=0;i<n;i++){float x=P[i*3]*f,y=P[i*3+1]*f,z=P[i*3+2]*f;int a=floorf(x),b=floorf(y),c=floorf(z);float m=9,m2=9,d=0;for(int u=-1;u<2;u++)for(int v=-1;v<2;v++)for(int w=-1;w<2;w++){int p=a+u,q=b+v,s=c+w;float dx=p+h3(p,q,s)-x,dy=q+h3(p+91,q,s)-y,dz=s+h3(p,q+57,s)-z,e=dx*dx+dy*dy+dz*dz;if(e<m){m2=m;m=e;d=h3(p,q,s+33);}else if(e<m2)m2=e;}r[i]=sqrtf(m);r2[i]=sqrtf(m2);id[i]=d;}}
+// rasteriza triangulos em UV: tri=indice, b=baricentricas
+void rast(const float*uv,int nt,int W,int H,int*tri,float*b){for(int i=0;i<W*H;i++)tri[i]=-1;for(int t=0;t<nt;t++){const float*q=uv+t*6;float x0=q[0]*W-.5f,y0=q[1]*H-.5f,x1=q[2]*W-.5f,y1=q[3]*H-.5f,x2=q[4]*W-.5f,y2=q[5]*H-.5f;float D=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(fabsf(D)<1e-9f)continue;int a=floorf(fminf(x0,fminf(x1,x2)))-1,c=ceilf(fmaxf(x0,fmaxf(x1,x2)))+1,d=floorf(fminf(y0,fminf(y1,y2)))-1,e=ceilf(fmaxf(y0,fmaxf(y1,y2)))+1;if(a<0)a=0;if(d<0)d=0;if(c>W-1)c=W-1;if(e>H-1)e=H-1;for(int y=d;y<=e;y++)for(int x=a;x<=c;x++){float u=((x-x0)*(y2-y0)-(x2-x0)*(y-y0))/D,v=((x1-x0)*(y-y0)-(x-x0)*(y1-y0))/D,w=1-u-v;float mn=fminf(u,fminf(v,w)),old=tri[y*W+x]<0?-9:fminf(b[(y*W+x)*3],fminf(b[(y*W+x)*3+1],b[(y*W+x)*3+2]));if(mn>=-1e-4f||(mn>-.35f&&mn>old)){tri[y*W+x]=t;b[(y*W+x)*3]=w;b[(y*W+x)*3+1]=u;b[(y*W+x)*3+2]=v;}}}}

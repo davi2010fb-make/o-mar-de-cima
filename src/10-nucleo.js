@@ -111,6 +111,7 @@ function remenda(m, o = {}) {
     if (o.metal) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + o.metal);
     if (o.emis) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + o.emis);
     if (o.ao) f = f.replace('#include <aomap_fragment>', o.ao);
+    if (o.nmap) f = f.replace('#include <normal_fragment_maps>', o.nmap);
     if (o.fnorm) f = f.replace('#include <normal_fragment_begin>', o.fnorm);
     if (o.fnorm2) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + o.fnorm2);
     f = f.replace('#include <opaque_fragment>', `{vec3 vd=normalize(vViewPosition);float rim=pow(1.-clamp(dot(vd,normal),0.,1.),3.);outgoingLight+=uRim*rim*${(o.rim ?? .25).toFixed(3)}*diffuseColor.rgb;}\n#include <opaque_fragment>`);
@@ -136,6 +137,19 @@ const matModelo = (extra = {}, par = {}) => remenda(new THREE.MeshStandardMateri
   rough: 'roughnessFactor=clamp(vM.r+(texture2D(uNoise,vP.xz*1.7+vP.y).g-.5)*.3*vM.a+(trm.g-.5)*.5*kT-uWet*.35,.08,1.);', metal: 'metalnessFactor=vM.g;', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*vM.b*5.;', fnorm2: DETALHE, rim: .35, ...extra
 });
 const mSolido = matModelo();
+// ===== Texturas pintadas (WebP dentro da página): cor+recorte, normal+emissão, oclusão/rugosidade/metal =====
+const TX = {}, matsTex = {};
+async function leTexturas(prog) {
+  const L = [...document.querySelectorAll('script[data-tx]')]; let k = 0;
+  await Promise.all(L.map(async e => { const n = e.dataset.tx, s = atob(e.textContent.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); e.remove(); const cel = qi === 0 || ehToque && qi === 1, lado = n.endsWith('_o') ? (cel ? 512 : 1024) : (cel ? 1024 : 2048); const bm = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: lado, resizeHeight: lado, resizeQuality: 'high' }); const t = new THREE.Texture(bm); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.anisotropy = qi === 2 ? 8 : 4; t.generateMipmaps = true; if (n.endsWith('_c')) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; TX[n] = t; prog?.(.02 + .06 * ++k / L.length, 'Pintando as texturas'); }));
+}
+function matTex(n, folha = false, extra = {}, chave = '') {
+  const id = n + (folha ? 'f' : '') + chave; if (matsTex[id]) return matsTex[id]; const alfa = n === 'cena', nm = TX[n + '_n'], or = TX[n + '_o'];
+  return matsTex[id] = remenda(new THREE.MeshStandardMaterial({ map: TX[n + '_c'], normalMap: nm, roughnessMap: or, metalnessMap: or, vertexColors: true, roughness: 1, metalness: 1, alphaTest: alfa ? .45 : 0, side: folha ? THREE.DoubleSide : THREE.FrontSide }), {
+    cor: folha ? 'diffuseColor.rgb*=.72;diffuseColor.a*=1.+min(2.5,length(vW-cameraPosition)*.012);' : '', rough: 'roughnessFactor=clamp(roughnessFactor-uWet*.3,.06,1.);', emis: 'totalEmissiveRadiance+=diffuseColor.rgb*smoothstep(.05,.9,texture2D(normalMap,vNormalMapUv).b)*5.;',
+    nmap: 'vec2 nxy=texture2D(normalMap,vNormalMapUv).xy*2.-1.;vec3 mapN=vec3(nxy*1.15,sqrt(max(.06,1.-dot(nxy,nxy))));' + (folha ? 'normal=normalize(vNormal);mat3 tbf=getTangentFrame(-vViewPosition,normal,vNormalMapUv);normal=normalize(tbf*mapN);' : 'normal=normalize(tbn*mapN);'),
+    ao: 'float oT=texture2D(roughnessMap,vRoughnessMapUv).r;reflectedLight.indirectDiffuse*=oT;reflectedLight.indirectSpecular*=oT*oT;reflectedLight.directDiffuse*=.7+.3*oT;' + (folha ? 'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.4;{vec3 dF=reflectedLight.directDiffuse;float mF=max(dF.r,max(dF.g,dF.b));reflectedLight.directDiffuse=dF/(1.+mF*1.6);}' : ''), rim: folha ? 0 : .3, ...(folha ? { vento: .0011, folha: 1, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*(smoothstep(.05,.9,texture2D(normalMap,vNormalMapUv).b)*5.+pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.10);' } : {}), ...extra });
+}
 const mFolhaDe = tex => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento: .0009, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
 
 const MOD = {}; // nome -> {partes:[{nome,pai,pivo,geo,folha}], col}
@@ -151,11 +165,12 @@ async function leModelos(json, b64) { // geometria comprimida (gzip) dentro da p
       g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, o, nv * 4), 4, true)); o += nv * 4; // normais em 4 bytes
       g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; // cor em raiz quadrada; o 4º byte é a faixa de acabamento
       const extra = new Uint8Array(buf, o, nv * 4); o += nv * 4;
-      if (p.f) { const uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = extra[i * 4] / 255; uv[i * 2 + 1] = extra[i * 4 + 1] / 255; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+      if (p.f && !p.t) { const uv = new Float32Array(nv * 2); for (let i = 0; i < nv; i++) { uv[i * 2] = extra[i * 4] / 255; uv[i * 2 + 1] = extra[i * 4 + 1] / 255; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
       else g.setAttribute('aM', new THREE.BufferAttribute(extra, 4, true));
-      if (m.os) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4)); o += nv * 4; g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; }
-      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, p.ni), 1)); g.computeBoundingSphere(); g.lods = [g, ...(p.l || [0, 0]).map(l => { if (!l) return g; const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, l[0], l[1]), 1)); h.boundingSphere = g.boundingSphere; return h; })];
-      return { nome: p.n, pai: p.pai, pivo: p.pv, geo: g, folha: !!p.f };
+      g.userData.tex = p.t; if (m.os) { g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4)); o += nv * 4; g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(buf, o, nv * 4), 4, true)); o += nv * 4; }
+      if (p.t) { const q = new Int16Array(buf, o, nv * 2), uv = new Float32Array(nv * 2); o += nv * 4; for (let i = 0; i < nv * 2; i++) uv[i] = q[i] / p.us; g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+      g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, o, p.ni), 1)); g.computeBoundingSphere(); g.lods = [g, ...(p.l || [0, 0]).map(l => { if (!l) return g; const h = new THREE.BufferGeometry(); for (const a in g.attributes) h.setAttribute(a, g.attributes[a]); h.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, l[0], l[1]), 1)); h.boundingSphere = g.boundingSphere; h.userData.tex = p.t; return h; })];
+      return { nome: p.n, pai: p.pai, pivo: p.pv, geo: g, folha: !!p.f, tex: p.t };
     }) };
   }
 }
@@ -163,8 +178,8 @@ async function leModelos(json, b64) { // geometria comprimida (gzip) dentro da p
 function instancia(nome, mat = mSolido, sombra = true) {
   const m = MOD[nome]; if (!m) throw new Error('modelo ausente: ' + nome);
   const raiz = new THREE.Group(), j = {}, piv = {};
-  if (m.os) { const os = []; for (const [n, pai, pv] of m.os) { const b = new THREE.Bone(), pp = pai ? piv[pai] : [0, 0, 0]; b.name = n; b.position.set(pv[0] - pp[0], pv[1] - pp[1], pv[2] - pp[2]); b.userData.p0 = b.position.clone(); piv[n] = pv; j[n] = b; (pai ? j[pai] : raiz).add(b); os.push(b); } const me = new THREE.SkinnedMesh(m.partes[0].geo, mat); me.castShadow = sombra; me.receiveShadow = true; me.frustumCulled = false; raiz.add(me); raiz.updateMatrixWorld(true); me.bind(new THREE.Skeleton(os), new THREE.Matrix4()); return { raiz, j, malha: me, piv }; }
-  for (const p of m.partes) { const g = new THREE.Group(); j[p.nome] = g; piv[p.nome] = p.pivo; const pp = p.pai ? piv[p.pai] : [0, 0, 0]; g.position.set(p.pivo[0] - pp[0], p.pivo[1] - pp[1], p.pivo[2] - pp[2]); g.userData.p0 = g.position.clone(); (p.pai ? j[p.pai] : raiz).add(g); const me = new THREE.Mesh(p.geo, mat); me.castShadow = sombra; me.receiveShadow = true; g.add(me); }
+  if (m.os) { const os = []; for (const [n, pai, pv] of m.os) { const b = new THREE.Bone(), pp = pai ? piv[pai] : [0, 0, 0]; b.name = n; b.position.set(pv[0] - pp[0], pv[1] - pp[1], pv[2] - pp[2]); b.userData.p0 = b.position.clone(); piv[n] = pv; j[n] = b; (pai ? j[pai] : raiz).add(b); os.push(b); } const me = new THREE.SkinnedMesh(m.partes[0].geo, m.partes[0].tex ? matTex(m.partes[0].tex) : mat); me.castShadow = sombra; me.receiveShadow = true; me.frustumCulled = false; raiz.add(me); raiz.updateMatrixWorld(true); me.bind(new THREE.Skeleton(os), new THREE.Matrix4()); return { raiz, j, malha: me, piv }; }
+  for (const p of m.partes) { const g = new THREE.Group(); j[p.nome] = g; piv[p.nome] = p.pivo; const pp = p.pai ? piv[p.pai] : [0, 0, 0]; g.position.set(p.pivo[0] - pp[0], p.pivo[1] - pp[1], p.pivo[2] - pp[2]); g.userData.p0 = g.position.clone(); (p.pai ? j[p.pai] : raiz).add(g); const me = new THREE.Mesh(p.geo, p.tex ? matTex(p.tex, p.folha) : mat); me.castShadow = sombra; me.receiveShadow = true; g.add(me); }
   return { raiz, j };
 }
 const geoDe = (nome, i = 0) => MOD[nome].partes[i].geo;

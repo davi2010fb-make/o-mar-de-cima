@@ -3,3 +3,5 @@ __pycache__/
 android/.gradle/
 android/**/build/
 android/app/src/main/assets/index.html
+blender/novo/saida/
+*.so
