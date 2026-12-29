@@ -104,7 +104,7 @@ function iconeItem(id) { // o ícone é o próprio modelo, desenhado uma vez só
 const _v3b = new V3(), camVi = new THREE.PerspectiveCamera(26, 1, .1, 60);
 const temVitrine = () => (UI.aberta === 'bolsa' || UI.aberta === 'item') && !G.titulo && !!$('.painel.on .viv');
 function passoVitrine(dt) { // chamado a cada quadro, também em pausa
-  const q0 = temVitrine() && $('#mare').classList.contains('baixa'); VIT.t = q0 ? VIT.t + dt : 0; const on = q0 && VIT.t > (semMov ? .02 : .33); if (on !== VIT.on) { VIT.on = on; document.body.classList.toggle('vitr', on); if (!on) { VIT.id = null; vitI.visible = false; vesteCor(BL.eq.traje); } } if (!on) return;
+  VIT.t0 = $('#mare').classList.contains('baixa') ? (VIT.t0 || 0) + dt : 0; const on = temVitrine() && VIT.t0 > (semMov ? .02 : .33); if (on !== VIT.on) { VIT.on = on; if (!on) { VIT.id = null; vitI.visible = false; vesteCor(BL.eq.traje); } } if (!on) return;
   const p = lePad(); if (p) { const x = zm(p.axes[2] || 0), y = zm(p.axes[3] || 0); VIT.a += x * dt * 3; VIT.el = clamp(VIT.el + y * dt * 1.2, -.35, .7); } if (teclas.has('Comma')) VIT.a -= dt * 2.4; if (teclas.has('Period')) VIT.a += dt * 2.4; VIT.a += VIT.w * dt; VIT.w *= Math.exp(-dt * 4); VIT.pulo = Math.max(0, VIT.pulo - dt * 2.6); if (UI.aberta === 'item' && !semMov && !VIT.mexeu) VIT.a += dt * .35;
   if (P.est === 'chao') { const v = [P.vel.x, P.vel.y, P.vel.z, P.alerta, P.atk, P.rol, P.guarda], arma = catAt() === 'armas' || ITENS[VIT.id]?.c === 'armas'; P.vel.set(0, 0, 0); P.alerta = arma ? 1 : 0; P.atk = P.rol = null; P.guarda = 0; animaIuna(Math.min(dt, .033)); P.vel.set(v[0], v[1], v[2]); [, , , P.alerta, P.atk, P.rol, P.guarda] = v; }
 }

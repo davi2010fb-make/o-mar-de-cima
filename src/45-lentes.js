@@ -44,7 +44,7 @@ function redimensiona() {
 const passa = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(cenaPP, camPP); };
 const _s = new V3(), mVP = new THREE.Matrix4(), mVPi = new THREE.Matrix4(), mVPa = new THREE.Matrix4(); let foA = 5, apA = 0, tVPa = 0;
 function renderTudo() {
-  if (VIT.on) { renderer.info.reset(); return renderVitrine(); }
+  if (VIT.on) { renderer.info.reset(); return renderVitrine(); } if (MP.on) { renderer.info.reset(); return renderMapa(); }
   renderer.info.reset(); renderReflexo(); atualizaTerreno(camera); const u = ppFinal.uniforms; u.b1.value = u.vl.value = u.r.value = preto; let cor = rtA; U.uRefr.value = 0;
   if (!q.prof) { camera.layers.enable(1); renderer.setRenderTarget(rtA); renderer.render(scene, camera); }
   else {

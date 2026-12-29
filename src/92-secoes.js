@@ -18,13 +18,12 @@ const MISSOES = [
   { id: 'far', n: 'Faróis apagados', feita: () => P.lamp.length >= LAMPADAS.length, desc: () => 'Baltazar já não alcança todos os faróis. Aceso, cada um vira descanso e lugar para onde voltar.', passo: () => 'Acenda os faróis da ilha', tem: () => [P.lamp.length, LAMPADAS.length], alvos: () => { const o = perto1(lampObj.filter(o => !o.on)); return o ? [o] : []; }, cor: '#49d9cf' }
 ];
 const missaoAtual = () => MISSOES.find(m => m.id === P.segue && !m.feita()) || MISSOES[0];
-const alvosRumo = () => { const m = missaoAtual(); return m.alvos().map(a => ({ x: a.x, z: a.z, cor: m.cor })); };
+const alvosRumo = () => { const m = missaoAtual(), L = m.alvos().map(a => ({ x: a.x, z: a.z, cor: m.cor })); if (P.rota) L.push({ x: P.rota.x, z: P.rota.z, cor: '#ffc46b' }); return L; };
 Object.assign(PAGINAS, {
   missoes(c) {
     const k = UI.aba.missoes ??= Math.max(0, MISSOES.indexOf(missaoAtual())), m = MISSOES[k], ok = m.feita(), seg = missaoAtual() === m && !ok, t = m.tem?.(), a = m.alvos()[0];
     pagina(c, 'Missões', abas(MISSOES.map(x => x.n + `<small>${x.feita() ? 'concluída' : missaoAtual() === x ? 'seguindo agora' : x.tem ? `${x.tem()[0]} de ${x.tem()[1]}` : 'principal'}</small>`), k, 'aba') + `<div class="ficha"><h3>${m.n}</h3><p>${m.desc()}</p>${m.passos ? `<ul class="passos">${m.passos().map(([x, f]) => `<li${f ? ' class="ok"' : ''}>${x}</li>`).join('')}</ul>` : ''}${t ? `<div class="prog"><u style="width:${t[0] / t[1] * 100}%"></u></div><p>${t[0]} de ${t[1]}</p>` : ''}${ok ? '<p>Concluída.</p>' : `<p><b>Agora:</b> ${m.passo()}${a ? `, a ${Math.round(hyp(a.x - P.pos.x, a.z - P.pos.z))} m` : ''}</p>${seg ? '<p>O rumo no alto da tela aponta para ela.</p>' : `<button class="op p" data-f="segue" data-k="${m.id}">Seguir esta missão</button>`}`}</div>`, rodape(), 1);
-  },
-  mapa(c) { pagina(c, 'Mapa', `<div id="mapac"><canvas id="cmapa" width="900" height="900"></canvas><div class="ficha"><h3>${ondeFica(P.pos.x, P.pos.z)}</h3><p>${missaoAtual().passo()}</p>${lampObj.some(l => l.on) && !G.chefe ? '<p><b>Voltar a um farol aceso</b></p>' : ''}<div class="li">${G.chefe ? '' : lampObj.filter(l => l.on).map(l => `<button class="op" data-f="via" data-i="${l.i}">${l.n}</button>`).join('')}</div></div></div>`, rodape()); pintaMapa($('#cmapa')); }
+  }
 });
 Object.assign(FAZ, {
   secao: b => abreSecao(b.dataset.k), missoes: () => abreSecao('missoes'), bolsa: () => abreSecao('bolsa'), mapa: () => abreSecao('mapa'),
@@ -46,6 +45,6 @@ function visHUD(dt) {
 // ----- mundo do zero: usado ao começar, carregar e voltar ao título -----
 function zeraMundo() {
   agenda.length = 0; roteiro.length = 0; cena(0); Object.assign(P, { s: 1, est: 'chao', hp: 100, hpM: 100, soro: 3, soroM: 3, pr: 1, prX: 0, ar: 100, atk: null, rol: null, gancho: null, combo: 0, cura: 0, guarda: 0, tonta: 0, inv: 0, foco: 0, dano: 0, alerta: 0, pulos: 0, gira: 0, tVira: 0, tm: 0, lamp: [], mem: [], per: [], anc: [], etapa: 0, tempo: 0, final: undefined, ult: undefined, segue: null }); P.vel.set(0, 0, 0); P.pos.set(INICIO.x, H(INICIO.x, INICIO.z), INICIO.z); P.seg.copy(P.pos);
-  FT.y = 0; G.lock = null; G.chefe = null; G.semVirar = true; G.chamou = 0; G.parada = G.lento = G.close = 0; UI.dic.clear(); leBolsa(); lampObj.forEach(l => l.on = false); ancObj.forEach(a => { a.ok = false; a.cai = 0; if (a.luta) a.falha(); a.L.forEach((l, k) => { l.y = a.y + 8.5 + k * 6.1; l.v = l.rx = l.vr = 0; }); a.vis(); }); reiniciaLuta(); T.alvo = 0; hs = ''; HUD.obj = 9; HUD.vida = 5; for (const s of ['#aviso', '#dica', '#leg', '#faixa']) $(s).style.opacity = 0; Som.combate(false, false);
+  FT.y = 0; G.lock = null; G.chefe = null; G.semVirar = true; G.chamou = 0; G.parada = G.lento = G.close = 0; UI.dic.clear(); leBolsa(); leEx(); MK = []; P.rota = null; ROTA.length = 0; lampObj.forEach(l => l.on = false); ancObj.forEach(a => { a.ok = false; a.cai = 0; if (a.luta) a.falha(); a.L.forEach((l, k) => { l.y = a.y + 8.5 + k * 6.1; l.v = l.rx = l.vr = 0; }); a.vis(); }); reiniciaLuta(); T.alvo = 0; hs = ''; HUD.obj = 9; HUD.vida = 5; for (const s of ['#aviso', '#dica', '#leg', '#faixa']) $(s).style.opacity = 0; Som.combate(false, false);
 }
 function voltaTitulo() { salvar(); UI.zera(); document.body.classList.remove('jogo', 'cena'); if (document.pointerLockElement) document.exitPointerLock(); zeraMundo(); G.titulo = true; cam.alvo.copy(P.pos); abreTitulo(); $('#mare').classList.add('cobre'); }
