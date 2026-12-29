@@ -54,6 +54,15 @@ function redimensiona() {
   if (q.prof) { rtF = new THREE.WebGLRenderTarget(tamW, tamH, { type: THREE.HalfFloatType }); rtL = m(1); rtO = m(2, { depthBuffer: false }); mAO?.dispose(); mAO = ppAO(q.ao); mAO.uniforms.px.value.set(1 / tamW, 1 / tamH); } if (q.raios) rtB = [m(4)]; if (q.vol) rtV = [m(4), m(4)]; if (q.bloom) for (let i = 0; i < q.niv; i++) rtN.push(m(2 << i));
 }
 const passa = (m, rt) => { quad.material = m; renderer.setRenderTarget(rt); renderer.render(cenaPP, camPP); };
+// ----- aquecimento: compila tudo e envia as pinturas antes do primeiro quadro, para nada engasgar ao virar a câmera -----
+async function aquece(f0, f1) {
+  const vistos = new Set(), p0 = f0 + (f1 - f0) * .35; camera.layers.enable(1); renderer.setRenderTarget(rtA); let k = 0;
+  const todos = []; scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { const c = m.uuid + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.instanceColor ? 'c' : ''); if (!vistos.has(c)) { vistos.add(c); todos.push([o, m]); } } });
+  for (const [o, m] of todos) { const f = o.children, v = o.visible; o.children = []; renderer.compile(o, camera, scene); o.children = f; o.visible = v; await cedeVez(f0 + (p0 - f0) * k++ / todos.length, 'Acendendo as luzes'); }
+  const pos = [ppBrilho, ppDesce, ppSobe, ppRaios, ...(q.prof ? [mAO, ppBase, ppVol, ppBorra, ppLente] : [])]; for (const m of pos) { quad.material = m; renderer.compile(cenaPP, camPP); } renderer.setRenderTarget(null); quad.material = ppFinal; renderer.compile(cenaPP, camPP);
+  const t0 = performance.now(), L = renderer.info.programs, ate = L.length; for (; ;) { const n = L.reduce((s, p) => s + (p.isReady() ? 1 : 0), 0); prAtual?.(p0 + (f1 - p0) * .8 * n / ate, 'Acendendo as luzes'); if (n >= ate || performance.now() - t0 > 20000) break; await new Promise(r => setTimeout(r, 30)); }
+  for (const n in TX) { renderer.initTexture(TX[n]); await cedeVez(f1 - .02, 'Acendendo as luzes'); }
+}
 const _s = new V3(), mVP = new THREE.Matrix4(), mVPi = new THREE.Matrix4(), mVPa = new THREE.Matrix4(); let foA = 5, apA = 0, tVPa = 0;
 function renderTudo() {
   if (VIT.on) { renderer.info.reset(); return renderVitrine(); } if (MP.on) { renderer.info.reset(); return renderMapa(); }

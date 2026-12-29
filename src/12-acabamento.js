@@ -17,7 +17,7 @@ function texAcabamentos() {
   for (let f = 0; f < 8; f++) { for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) { const v = (((y + .5) / A - .05) / .9 + 1) % 1, o = F[f](x / L, v), i = (f * A + y) * L + x; al[y * L + x] = clamp(o[0]); d[i * 4] = clamp(o[0]) * 255; d[i * 4 + 1] = clamp(o[1]) * 255; } for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) { const i = (f * A + y) * L + x, dx = al[y * L + (x + 1) % L] - al[y * L + (x + L - 1) % L], dy = al[Math.min(A - 1, y + 1) * L + x] - al[Math.max(0, y - 1) * L + x]; d[i * 4 + 2] = clamp(.5 - dx * 1.6) * 255; d[i * 4 + 3] = clamp(.5 - dy * 1.6) * 255; } }
   const t = new THREE.DataTexture(d, L, A * 8); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-U.uTrim.value = texAcabamentos();
+// gerada em inicia(), já com a tela de progresso à vista
 
 // ===== Sombras com penumbra real: nítidas junto ao objeto, macias longe dele =====
 const CH_SOMBRA = THREE.ShaderChunk.shadowmap_pars_fragment;
