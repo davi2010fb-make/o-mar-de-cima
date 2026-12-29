@@ -8,7 +8,7 @@ function vlEixo(z) { const base = z > 430 ? lerp(14, 24, (z - 430) / 62) : lerp(
 
 // ---------- disposição ----------
 function criaVila() {
-  const LEVE = new Set(['v_cerca_remo', 'v_canteiro', 'v_conchas', 'v_peixe', 'v_varal', 'v_oficina', 'v_banca', 'v_placa', 'v_totem']), FIO = new Set(['v_rede', 'v_cerca', 'v_prancha']), SOBRA = new Set(['v_cerca', 'v_cerca_remo', 'v_conchas', 'v_peixe', 'v_varal', 'v_canteiro', 'v_prancha']), fraco = qi < 2; // peças repetidas usam a malha intermediária já de perto
+  const LEVE = new Set(['v_cerca_remo', 'v_canteiro', 'v_conchas', 'v_peixe', 'v_varal', 'v_oficina', 'v_banca', 'v_placa', 'v_totem', 'v_altar', 'v_lanterna']), FIO = new Set(['v_rede', 'v_cerca', 'v_prancha']), SOBRA = new Set(['v_cerca', 'v_cerca_remo', 'v_conchas', 'v_peixe', 'v_varal', 'v_canteiro', 'v_prancha']), fraco = qi < 2; // peças repetidas usam a malha intermediária já de perto
   const luz = (x, z, h, r = 6, c = [1, .6, .26], on) => { const o = { x, y: H(x, z) + h, z, r, c, on }; LUZF.push(o); return o; }, limpa = (x, z, r) => cortaCapim(x, z, r), e = (n, x, z, ry = 0, s = 1) => { const g = MOD[n].partes[0].geo, L = g.lods; if (fraco && SOBRA.has(n)) return; if (!g.userData.vl) { g.userData.vl = 1; if (FIO.has(n)) g.lods = [L[0], L[0], L[0]]; else if (fraco) g.lods = [L[2], L[2], L[2]]; else if (LEVE.has(n)) g.lods = [L[1], L[1], L[2]]; } ergue(n, x, z, ry, s); };
   const lanterna = (x, z, ry = 0, s = 1) => { e('v_lanterna', x, z, ry, s); luz(x, z, 1.2 * s); limpa(x, z, .9); };
   // passarela de tábuas entre dois pontos: vai da rua à porta
@@ -17,18 +17,18 @@ function criaVila() {
   [[479, 1], [463, -1], [447, 1], [421, -1], [411, 1]].forEach(([z, l], i) => lanterna(vlEixo(z) + l * 3.1, z, i)); lanterna(PT.x - 4.4, PT.z + 5.4, 2, 1.1); lanterna(PT.x + 7.6, PT.z + 6.6, 4, 1.1);
   // 2. o pórtico: emoldura Baltazar e o farol para quem chega, e é chão para quem anda do avesso
   PT.y = H(PT.x, PT.z) + 5.2; e('v_portico', PT.x, PT.z, PT.ry); for (const s of [-1, 1]) { const [x, z] = vlLoc(PT, s * 3.1, 2.02); luz(x, z, 4.7, 7); } e('v_placa', 9.4, 407.5, -.35);
-  { const [ax, az2] = vlLoc(PT, 10.2, -.6), [bx, bz] = vlLoc(PT, 13.3, -1.2); e('v_cerca', ax, az2, PT.ry + .1); e('v_cerca', bx, bz, PT.ry + .25); const [cx, cz2] = vlLoc(PT, -13.2, .2); e('v_cerca', cx, cz2, PT.ry - .15); }
+  { const [ax, az2] = vlLoc(PT, 10.2, -.6), [bx, bz] = vlLoc(PT, 13.3, -1.2); e('v_cerca', ax, az2, PT.ry + .1); e('v_cerca', bx, bz, PT.ry + .25); }
   // 3. a praça: poço, mesa, bancos e o totem que cada morador pintou
   e('v_poco', -5.6, 375.4, .5); limpa(-5.6, 375.4, 2.6); e('v_mesa', -10.8, 377.6, 1.2); e('v_banco', -10.4, 378.9, .37 + Math.PI); e('v_banco', -11.2, 376.3, .37); limpa(-10.8, 377.6, 2); e('v_totem', 6.6, 377.2, -.5); e('v_banco', 6.0, 373.2, -1.2);
   // 4. Baltazar: fogo, chaleira e fumaça que se vê da trilha
-  e('braseiro', 5.9, 359.8, .3); luz(5.9, 359.8, 1.2, 9, [1, .5, .18]); e('v_banco', 6.9, 357.9, -.35); limpa(5.9, 359.8, 1.6); lanterna(-1.6, 364.4, 1); lanterna(7.6, 364.6, 3);
+  e('braseiro', 5.9, 359.8, .3); luz(5.9, 359.8, 1.2, 9, [1, .5, .18]); limpa(5.9, 359.8, 1.6); lanterna(-1.6, 364.4, 1); lanterna(7.6, 364.6, 3);
   // 5. Lia: oficina aberta para a rua, remos fincados e canteiro atrás
-  e('v_oficina', -19.2, 363.8, 1.32); { const [x, z] = vlLoc({ x: -19.2, z: 363.8, ry: 1.32 }, 0, 1.3); luz(x, z, 1.6, 7); } for (let k = -2; k <= 2; k++) limpa(-19.2 + k, 363.9 + k * .2, 1.6); e('v_cerca_remo', -23.6, 368.2, -.2); e('v_cerca_remo', -20.6, 368.9, -.24); e('v_canteiro', -25.8, 364.6, .1); 
+  e('v_oficina', -19.2, 363.8, 1.32); { const [x, z] = vlLoc({ x: -19.2, z: 363.8, ry: 1.32 }, 0, 1.3); luz(x, z, 1.6, 7); } for (let k = -2; k <= 2; k++) limpa(-19.2 + k, 363.9 + k * .2, 1.6); e('v_cerca_remo', -23.6, 368.2, -.2); e('v_cerca_remo', -20.6, 368.9, -.24); 
   // 6. banca de troca e peixe seco, do lado do mar
   e('v_banca', BANCA.x, BANCA.z, -1.35); { const [x, z] = vlLoc({ ...BANCA, ry: -1.35 }, 1, .8); luz(x, z, 1.8, 6); } e('v_peixe', 13.6, 377.4, -1.1); limpa(BANCA.x, BANCA.z, 2.2);
   // 7. portas ligadas por tábuas, quintais
   tabuas([7.6, 381.4], [22.2, 383.0]); tabuas([-7.0, 381.4], [-21.4, 385.6]); tabuas([.2, 390.6 + 1.2], [-5.6, 401.4]);
-  e('v_canteiro', 18.6, 387.8, 1.45); e('v_canteiro', 14.4, 387.2, 1.5); e('v_cerca_remo', 19.0, 390.4, .1); e('v_varal', 24.6, 374.4, .3); e('v_varal', -20.4, 377.2, .15); e('v_conchas', 9.0, 379.6, .4); e('v_conchas', -9.8, 383.9, 2);
+  e('v_canteiro', 18.6, 387.8, 1.45); e('v_canteiro', 14.4, 387.2, 1.5); e('v_cerca_remo', 19.0, 390.4, .1); e('v_varal', 24.6, 374.4, .3); e('v_varal', -20.4, 377.2, .15); e('v_conchas', 9.0, 379.6, .4);
   // 8. o altar dos que não voltaram, num canto quieto
   e('v_altar', ALTAR.x, ALTAR.z, ALTAR.ry); { const [x, z] = vlLoc(ALTAR, 0, .3); luz(x, z, .8, 6); const [a, b] = vlLoc(ALTAR, 2.1, 1.7); e('v_banco', a, b, ALTAR.ry - .7 + Math.PI); } limpa(ALTAR.x, ALTAR.z, 2.2);
   // 9. Quirino: rede secando e as três estacas do barco que quer voltar
@@ -83,7 +83,7 @@ class Vizinho extends Npc {
     const alvo = this.postos.noite && T.noite > .55 ? 'noite' : this.postos.b && Math.floor(U.uTime.value / 38) % 2 ? 'b' : 'dia'; if (alvo !== this.em && UI.npc !== this) this.em = alvo; const q2 = this.postos[this.em], dx = q2[0] - p.x, dz = q2[1] - p.z, d = hyp(dx, dz); let v = 0;
     if (d > .18 && UI.npc !== this) { v = Math.min(1.25, d * 3); this.yaw = dampAng(this.yaw, Math.atan2(dx, dz), 5, dt); p.x += dx / d * v * dt; p.z += dz / d * v * dt; const x0 = p.x, z0 = p.z; empurraCol(p, .3, 1.7, 1, .4); if (hyp(p.x - x0, p.z - z0) > .01) { this.tr += dt; if (this.tr > 4) this.muda(1); } this.vel.set(Math.sin(this.yaw) * v, 0, Math.cos(this.yaw) * v); } else { this.vel.set(0, 0, 0); this.tr = 0; const senta = this.sentada(); this.yaw = dampAng(this.yaw, (UI.npc === this || dP < 3.2) && !senta ? Math.atan2(P.pos.x - p.x, P.pos.z - p.z) : q2[2], 3, dt); }
     this.sp = v; const g = this.gesto === 'senta' && this.em === 'dia' && d < 1.2 ? H(p.x, p.z) : apoio(p.x, p.y + .2, p.z, 1, .4); p.y = damp(p.y, Math.abs(g - p.y) < 1 ? g : H(p.x, p.z), 12, dt); this.x = p.x; this.z = p.z; this.y = p.y; if (P.est === 'chao' && dP < .62 && dP > .01 && Math.abs(P.pos.y - p.y) < 1.4) { const k = (.62 - dP) / dP; P.pos.x += (P.pos.x - p.x) * k; P.pos.z += (P.pos.z - p.z) * k; }
-    if (dP > 72) this.vis = false; this.o.raiz.visible = !!this.vis; if (qi < 2 || dP > 26) this.o.malha.castShadow = false; if (this.vis) vlGesto(this, dt); }
+    if (dP > 60) this.vis = false; this.o.raiz.visible = !!this.vis; if (qi < 2 || dP > 9) this.o.malha.castShadow = false; if (this.vis) vlGesto(this, dt); }
   muda(ja) { const q2 = this.postos[this.postos.noite && T.noite > .55 ? 'noite' : 'dia']; if (ja) { this.p0.set(q2[0], H(q2[0], q2[1]), q2[1]); this.yaw = q2[2]; this.x = q2[0]; this.z = q2[1]; this.y = this.p0.y; if (this.cm) this.cm.prim = true; this.tr = 0; } }
   sentada() { return this.gesto === 'senta' && this.em === 'dia' && hyp(this.postos.dia[0] - this.p0.x, this.postos.dia[1] - this.p0.z) < .4; }
 }
