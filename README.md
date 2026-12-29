@@ -6,10 +6,13 @@ Jogo 3D original de ação e aventura em mundo aberto, em português. O oceano s
 
 ## Baixar
 
-Na [versão 1.0](../../releases/tag/v1.0):
+**[Baixar o APK para Android](../../releases/latest/download/O-Mar-de-Cima.apk)** (Android 8 ou mais novo)
 
-- **O-Mar-de-Cima.apk**: Android 8 ou mais novo.
-- **O-Mar-de-Cima.html**: PC ou celular. Abra no navegador, funciona sem internet.
+**[Baixar para PC ou navegador](../../releases/latest/download/O-Mar-de-Cima.html)** (abra o arquivo no navegador, funciona sem internet)
+
+Os dois links baixam sempre a versão mais recente. As anteriores ficam em [Versões](../../releases).
+
+Para instalar o APK, abra o arquivo baixado e permita a instalação de fontes desconhecidas quando o Android pedir. Ele entra por cima da versão 1.2 ou mais nova e mantém o save. Versões mais antigas precisam ser desinstaladas antes, e o save delas se perde.
 
 ## O que tem no jogo
 
@@ -17,6 +20,10 @@ Na [versão 1.0](../../releases/tag/v1.0):
 - Arpão para se puxar até aros, inimigos e baleias
 - Combate com sequência de golpes, aparo, esquiva que desacelera o tempo e quebra de postura
 - Quatro regiões, quatro lutas contra chefes, páginas de diário e dois finais
+- Inventário com a Iúna em 3D: 5 armas que mudam o combate, 4 roupas, adornos, preparo de itens, atalhos e conjuntos
+- Mapa em relevo com névoa de exploração, marcas próprias, rota, filtros e minimapa opcional
+- Nove olhos-d'água para viajar entre regiões pelo oceano no céu
+- Três vagas de save e opções de imagem, câmera, teclas, controle, som e leitura
 
 ## Controles
 
@@ -31,6 +38,11 @@ Na [versão 1.0](../../releases/tag/v1.0):
 | Esquiva | Ctrl | B | Esquiva |
 | Pular / salto duplo | Espaço | A | Pular |
 | Curar / usar | R / E | ↑ / Y | Curar / Usar |
+| Atalhos de item | 1 a 4 | ← troca, → usa | botão do item (deslize para trocar) |
+| Mapa / inventário / missões | M / I / O | Select e LB/RB | Mapa, ou Pausa |
+| Pausa | Esc | Start | Pausa |
+
+Teclas e botões podem ser trocados em Opções.
 
 ## Como o projeto é montado
 
@@ -40,7 +52,7 @@ Na [versão 1.0](../../releases/tag/v1.0):
 - `docs/`: inventário, guia visual, desempenho, conferência de qualidade e fichas de cada modelo.
 - `blender/`: modelos 3D gerados por script. `python3 construir.py` (precisa do módulo `bpy`) recria `modelos.json` e `modelos.b64`; em seguida, `node blender/niveis.mjs . node_modules` cria os níveis de detalhe. Depois do `construir.py`, rode `blender/novo/exporta_novos.py`.
 - `ferramentas/offline.py`: gera a versão de arquivo único.
-- `android/`: aplicativo Android. O APK é gerado pelo GitHub Actions a cada envio.
+- `android/`: aplicativo Android. O APK é gerado pelo GitHub Actions a cada envio. Na `main`, sai uma versão com o número de `android/app/build.gradle`; na `modelos-novos`, atualiza a prévia.
 
 ## Créditos de terceiros
 

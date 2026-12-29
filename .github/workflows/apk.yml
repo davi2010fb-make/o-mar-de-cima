@@ -17,7 +17,9 @@ jobs:
       - run: gradle -p android assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk O-Mar-de-Cima.apk
       - name: Anexar na versão
-        env: { GH_TOKEN: '${{ github.token }}', V: "${{ github.ref_name == 'main' && 'v1.0' || 'v1.1-previa' }}" }
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release view $V -R "$GITHUB_REPOSITORY" || gh release create $V -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" -t "O Mar de Cima ${V#v}" $([ "$V" = v1.0 ] || echo --prerelease) -n "Baixe o .apk para Android ou o .html para PC e celular (abre no navegador, sem internet)."
-          gh release upload $V O-Mar-de-Cima.apk O-Mar-de-Cima.html imagens/capa.png -R "$GITHUB_REPOSITORY" --clobber
+          N=$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" android/app/build.gradle)
+          if [ "$GITHUB_REF_NAME" = main ]; then V="v$N"; T="O Mar de Cima $N"; X=--latest; else V=v1.1-previa; T="O Mar de Cima, prévia"; X=--prerelease; fi
+          gh release view "$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$V" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" -t "$T" $X -F docs/notas-da-versao.md
+          gh release upload "$V" O-Mar-de-Cima.apk O-Mar-de-Cima.html imagens/capa.png -R "$GITHUB_REPOSITORY" --clobber
