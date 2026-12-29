@@ -24,7 +24,7 @@ function alturaBruta(x, z) {
   h += rug * (w[0] + w[3] * .15); const an = Math.atan2(x, z), e = D / (535 + (fbm(Math.cos(an) * 2.4 + 5, Math.sin(an) * 2.4 + 5, 4) - .5) * 130); h = lerp(h, -75, ss(.94, 1.06, e) ** .7); return [h, m, e];
 }
 const idx = (i, j) => j * NV + i;
-const CORB = { prado: [0x6e7160, 0x9c8c74, 0x4c6f63], coral: [0xa8705f, 0xc99672, 0x7a4f63], navios: [0x4f5a5c, 0x6d6f66, 0x3f4c52], sal: [0xc3d0cf, 0xdad9cf, 0xafc4c8] }, CORR = [0x6f7468, 0x8c5f5c, 0x434d52, 0xa9b5b5];
+const CORB = { prado: [0x6e7160, 0x9c8c74, 0x4c6f63], coral: [0xa8705f, 0xc09476, 0x75595f], navios: [0x4f5a5c, 0x6d6f66, 0x3f4c52], sal: [0xc3d0cf, 0xdad9cf, 0xafc4c8] }, CORR = [0x6f7468, 0x8c5f5c, 0x434d52, 0xa9b5b5];
 const hex3 = h => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 async function geraTerreno(prog) {
   const cb = BIOMAS.map(b => CORB[b.id].map(hex3)), cr = CORR.map(hex3); let t0 = performance.now(); const pausa = async (f, t) => { if (performance.now() - t0 > 40) { prog(f, t); await new Promise(r => setTimeout(r)); t0 = performance.now(); } };
@@ -54,17 +54,17 @@ const biomaEm = (x, z) => DENTRO ? DENTRO.def.bioma : BIO[idx(clamp(Math.round((
 const GLH = `uniform highp sampler2D uH;uniform sampler2D uCol,uNrm,uMask,uLuz;uniform float uLamp;`, LZ = 'reflectedLight.indirectDiffuse*=lz.a;reflectedLight.indirectSpecular*=lz.a*lz.a;reflectedLight.directDiffuse*=.55+.45*lz.a;';
 const AUV = `vec2 muv=((vW.xz+600.)/1.25+.5)/961.;`;
 // Colunas de água que sobe (material mCol, em 80-lugares): véu em fios, furos, borda que se desfaz em gotas e espuma no pé
-const CORR_V = `varying vec3 vC;varying vec2 vQ;varying float vF;uniform float uTime;uniform sampler2D uNoise;void main(){vec3 p=position;float a=uv.x*6.2831853;vec2 d=vec2(cos(a),sin(a));
+const CORR_V = `varying vec3 vC;varying vec2 vQ;varying float vF,vD;uniform float uTime;uniform sampler2D uNoise;void main(){vec3 p=position;float a=uv.x*6.2831853;vec2 d=vec2(cos(a),sin(a));
 float r=.78+.3*(texture2D(uNoise,d*.13+vec2(0.,p.y*.006-uTime*.02)).g-.35)+.1*sin(p.y*.21-uTime*.9+a*2.)+pow(uv.y,6.)*2.2+pow(1.-uv.y,40.)*.3;p.xz*=r;vC=vec3(d*2.1,p.y);vQ=uv;
-vec4 v=modelViewMatrix*vec4(p,1.);vF=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`,
-CORR_F = `varying vec3 vC;varying vec2 vQ;varying float vF;uniform float uTime;uniform sampler2D uNoise;uniform vec3 uZen,uFogC;void main(){float a=vQ.x,y=vC.z,t=uTime;
+vec4 v=modelViewMatrix*vec4(p,1.);vD=length(v.xyz);vF=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`,
+CORR_F = `varying vec3 vC;varying vec2 vQ;varying float vF,vD;uniform float uTime;uniform sampler2D uNoise;uniform vec3 uZen,uFogC;void main(){float a=vQ.x,y=vC.z,t=uTime;
 vec2 w=(texture2D(uNoise,vec2(a*1.,y*.013-t*.05)).ba-.5)*.16;
 float f1=texture2D(uNoise,vec2(a*3.+w.x,y*.011-t*.16)).g,f2=texture2D(uNoise,vec2(a*7.+w.y+.3,y*.02-t*.3)).g,f3=texture2D(uNoise,vec2(a*2.+.6,y*.045-t*.42)+w).r;
 float fio=smoothstep(.42,.66,f1*.62+f2*.42),gota=smoothstep(.6,.72,f2*.55+f3*.5),pe=exp(-y*.42),onda=texture2D(uNoise,vec2(a*4.,y*.12-t*.35)).g;
 float esp=clamp(pe*1.5*smoothstep(.25,.6,onda+pe*.35)+gota*.75,0.,1.);
 vec3 c=mix(uZen*1.15+uFogC*.1,uFogC*.75+vec3(.02,.07,.075),fio);c=mix(c,vec3(.62,.72,.72)*(.35+.8*dot(uFogC,vec3(.333))),esp*.85);
-float borda=smoothstep(.02,.5,vF+(f1-.5)*.7),al=(.1+.42*fio+.5*esp)*borda;al*=smoothstep(.2,.5,f3+.25+pe)*mix(1.,.45,smoothstep(.55,1.,vF)*(1.-fio));
-gl_FragColor=vec4(c,clamp(al,0.,.86)*smoothstep(1.,.93,vQ.y)*smoothstep(.05,1.5,y+(onda-.55)*2.4));}`;
+float borda=smoothstep(.02,.5,vF+(f1-.5)*.7),al=(.12+.13*smoothstep(50.,140.,vD)+.42*fio+.5*esp)*borda;al*=smoothstep(.2,.5,f3+.25+pe)*mix(1.,.45,smoothstep(.55,1.,vF)*(1.-fio));
+gl_FragColor=vec4(c,clamp(al,0.,.86)*smoothstep(1.,.93,vQ.y)*smoothstep(.05,1.5,y+(onda-.55)*2.4)*mix(1.,.8,smoothstep(120.,420.,vD)));}`;
 const NBL = NC / 40, blocos = [];
 let terrenoLOD = [];
 // Leitura das camadas de texChao sem repetição visível: dois recortes sorteados pelo ruído largo (só no Alto)
@@ -112,7 +112,7 @@ function criaTerreno() {
         w=clamp(den*1.25-.12+(d4.r-.5)*.7,0.,1.);if(w>.08){g=cam(vW.xz,5.,1.9,d2.g);t=smoothstep(.3,.62,w+(g.r-hC)*.5);cc=mix(cc,corCapim(vW.xz,cb.rgb,g.g*.62,.5),t*.92);nn=mix(nn,(g.ba-.5)*1.1,t);hC=mix(hC,g.r,t);}
         
         #if QT>0
-        w=smoothstep(.56,.74,d4.g*.55+d2.g*.5+.12*(1.-wn.y)*4.)*(1.-.5*den);if(w>.15){g=cam(vW.xz,1.,2.3,d2.r);t=smoothstep(.42,.6,w*.9+(g.r-hC)*.55);cc=mix(cc,mix(cb.rgb,vec3(.34,.31,.27),.6)*mix(.35,1.75,g.g),t);nn=mix(nn,(g.ba-.5)*1.5,t);hC=mix(hC,g.r,t);}
+        w=smoothstep(.56,.74,d4.g*.55+d2.g*.5+.12*(1.-wn.y)*4.)*(1.-.5*den);if(w>.15){g=cam(vW.xz,1.,2.3,d2.r);t=smoothstep(.42,.6,w*.9+(g.r-hC)*.55);cc=mix(cc,mix(cb.rgb,vec3(.34,.31,.27),.6)*mix(.35,1.42,g.g),t);nn=mix(nn,(g.ba-.5)*1.5,t);hC=mix(hC,g.r,t);}
         #endif
         w=clamp(mc.g*1.15-.1+(d2.r-.5)*.8,0.,1.)*(1.-mc.r);if(w>.1){g=cam(vW.xz,2.,4.4,d2.g);t=smoothstep(.36,.66,w+(.5-hC)*.7+(g.r-.5)*.3);cc=mix(cc,cb.rgb*mix(vec3(.26,.29,.3),vec3(.66,.69,.66),g.g),t*.9);nn=mix(nn,(g.ba-.5)*.9,t);ruC=mix(ruC,.34+.3*g.g,t);}
         w=mc.r;if(w>.12){g=cam(vW.xz,4.,3.2,d2.r);float bd=w+(d4.g-.5)*.35;t=smoothstep(.36,.6,bd+(g.r-hC)*.32);cc=mix(cc,cb.rgb*mix(vec3(.5,.47,.44),vec3(1.34,1.26,1.14),g.g),t);nn=mix(nn,(g.ba-.5)*1.2,t);ruC=mix(ruC,.9,t);
