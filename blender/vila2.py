@@ -20,6 +20,12 @@ def portico(): # quilha de navio sobre quatro costelas de baleia: porta da vila,
     corda(m,[(-5.6,4.7,1.5),(-3,4.35,1.75),(0,4.75,1.8),(3,4.35,1.75),(5.6,4.7,1.5)],.018)
     for i in range(9): x=-4.8+i*1.2; y=4.72-.36*abs(math.sin((x+.0)*math.pi/6)); pano(m,lambda u,v,x=x,y=y:Vector((x-.17+.34*u*(1-v)+.17*v,y-.34*v,1.74+.05*math.sin(v*3+x))),2,2,[VERM,LONA,TURQ][i%3],.01)
     m.eli((.5,.1,.3),(-4.2,Y+.2,.6),'#55704a',(.8,0,0,.5),am=.25,fr=6); m.c('b',0,0,6.4,1.62,0,Y,Y+.3); exporta(m)
+def prancha(): # passarela leve (a de vila.py perde tábuas quando simplificada): 4 m em Z, encaixa uma na outra
+    m=Modelo('v_prancha',.4,.6)
+    for x in(-.58,.58): m.box((.12,.12,4.0),(x,.05,0),velho(ESC),MAD,bev=0)
+    for i in range(15): m.box((1.5+R.uniform(-.14,.14),.05,.222),(R.uniform(-.05,.05),.135,-1.86+i*.266),velho(R.choice([MD,'#8a6a48','#75553a','#6b6a5a','#5f7a74']),.16),MAD,rot=(R.uniform(-1.4,1.4),R.uniform(-2.6,2.6),R.uniform(-1,1)),bev=0)
+    for x,z in((-.72,-1.5),(.72,-.2),(-.7,1.3)): m.tubo([(x,-.4,z),(x+.02,.36,z)],[.06,.045],velho('#5d4433'),MAD,5)
+    m.c('b',0,0,.76,2.0,0,-1,.16); exporta(m)
 def teimosa(): # barco que voltou a boiar: convés plano em y=.62, mastro curto com lampião
     m=Modelo('v_teimosa',.8,.6); bote(m,(0,0,0),(0,0,0),2.7,1.15,.85,'#3f6a66',4)
     for i in range(7): z=-1.8+i*.6; w=1.0*max(.2,1-abs(z/2.7)**2.6); tab(m,(w*2,.05,.56),(0,.6,z),[MD,'#8a6a48','#75553a'][i%3],k=.14)
@@ -69,11 +75,11 @@ def lapa(): # Lapa-do-avesso: cone de pedra por cima, carne mole e clara por bai
     exporta(m)
 def vizinhos():
     P0=gente; D=dict(bota='#33231a',mt=(.88,0,0,.18),metal=0,det='#e9ddc2')
-    for n,pele,cab,t,c2,larg,b in(('quirino','#4f3223','#dcd8cf','#7d8a78','#4a3f33',1.0,0),('dita','#b98463','#8d8580','#8f5a4a','#4f5a5f',1.14,.35),('nilo','#7a4c33','#1f130d','#c9b894','#3f6f6a',.92,0),('mirta','#96694c','#cfc9bd','#2f3a4d','#2a2a30',1.02,.2)):
+    for n,pele,cab,t,c2,larg,b in(('quirino','#754a33','#c4beb2','#7d8a78','#4a3f33',1.0,0),('dita','#b98463','#8d8580','#8f5a4a','#4f5a5f',1.14,.35),('nilo','#7a4c33','#1f130d','#c9b894','#3f6f6a',.92,0),('mirta','#96694c','#cfc9bd','#2f3a4d','#2a2a30',1.02,.2)):
         m=P0.Corpo(n,.18,.6); m.ossos=P0.OSS(); P0.corpo_base(m,dict(D,traje=t,traje2=t,calca=c2,manga=pele if n in('nilo','dita') else t,ante=pele),larg,b,3400,vox=.017); P0.rosto(m,pele,cab,'#3a2412',.5); P0.maos(m,pele)
         fx=lambda j,*q:m.fx(j,*q); F=lambda a,t=1100,v=.0105:m.funde(a,v,t,1,ang=55); cint=lambda c='#33231a':fx('quadril',m.torno([(.158,1.03),(.168,1.045),(.158,1.07)],c,COURO,seg=20,ell=.82))
         if n=='quirino':
-            fx('cabeca',F([m.eli((.08,.05,.088),(0,1.69,-.03),cab,PANO,sub=3)]+[m.eli(R.uniform(.014,.024),(s*.072,1.65+R.uniform(-.05,.03),R.uniform(-.08,.01)),cab,PANO,sub=1) for s in(-1,1) for _ in range(9)],700)); fx('cabeca',F([m.eli((.05,.03,.03),(0,1.55,.072),cab,PANO),m.eli((.045,.013,.014),(0,1.593,.1),cab,PANO)],320,.009))
+            fx('cabeca',F([m.eli((.08,.05,.088),(0,1.69,-.03),cab,PANO,sub=3)]+[m.eli(R.uniform(.014,.024),(s*.072,1.65+R.uniform(-.05,.03),R.uniform(-.08,.01)),cab,PANO,sub=1) for s in(-1,1) for _ in range(9)],700)); fx('cabeca',F([m.eli((.05,.034,.03),(0,1.546,.07),cab,PANO),m.eli((.036,.009,.012),(0,1.592,.1),cab,PANO)],320,.009))
             fx('cabeca',m.torno([(0,1.83),(.055,1.825),(.09,1.775),(.1,1.725),(.27,1.685),(.275,1.692),(.1,1.742)],listras('#c9a868','#a8864a',passo=.012),PALHA,seg=26,ang=30),m.torno([(.1,1.725),(.105,1.738),(.098,1.755)],VERM,PANO,seg=20))
             fx(('tronco','barriga','quadril'),m.torno([(.168,1.38),(.176,1.24),(.172,1.1),(.186,.94)],lambda P,N:lin('#8a5a34')*(.75+.35*(np.sin(P[:,1:2]*150)*np.sin(np.arctan2(P[:,0:1],P[:,2:3])*30)>0)),PALHA,seg=26,ell=.84,esp=.012)); cint(); fx('quadril',m.box((.09,.11,.05),(.16,.97,.06),'#6b4c33',COURO,bev=.015),m.eli((.035,.045,.035),(-.165,.95,.07),'#4f8f86',(.12,.1,0,.05),sub=1))
         if n=='dita':
@@ -86,4 +92,4 @@ def vizinhos():
             fx('cabeca',F([m.eli((.083,.06,.092),(0,1.70,-.025),cab,PANO,sub=3)]+[m.eli(R.uniform(.014,.022),(R.uniform(-.08,.08),1.69+R.uniform(-.03,.045),R.uniform(-.09,.04)),cab,PANO,sub=1) for _ in range(26)],800)); fx('cabeca',m.torno([(0,1.795),(.06,1.79),(.092,1.76),(.098,1.715),(.092,1.7)],'#3f4f4c',PANO,seg=22,pos=(0,0,-.012)),m.box((.15,.012,.07),(0,1.712,.1),'#2a3432',COURO,rot=(8,0,0),bev=.005))
             fx(('quadril','coE','coD','tronco','barriga'),m.torno([(.176,1.4),(.166,1.22),(.174,1.05),(.21,.82),(.25,.45)],'#2f3a4d',PANO,seg=30,ell=.84,ond=.04,esp=.014)); fx(('tronco','pescoco'),m.torno([(.085,1.42),(.125,1.45),(.115,1.52),(.09,1.53)],'#2f3a4d',PANO,seg=18,esp=.014)); cint(); fx('quadril',m.tubo([(-.17,1.02,.05),(-.18,.82,.06)],[.026,.032],LAT,AZ,8),m.torno([(.034,-.012),(.04,0),(.034,.012)],OURO,BRONZE,pos=(-.18,.83,.06),seg=10)); fx('tronco',m.tubo([(-.07,1.44,.08),(0,1.27,.15),(.07,1.44,.08)],.005,'#a89468',PALHA,4),m.tubo([(0,1.265,.155),(.03,1.245,.16)],[.013,.01],OURO,BRONZE,6))
         P0.ajusta(m); exporta(m)
-def tudo(): portico(); teimosa(); avesso(); itens2(); lapa(); vizinhos()
+def tudo(): portico(); prancha(); teimosa(); avesso(); itens2(); lapa(); vizinhos()
