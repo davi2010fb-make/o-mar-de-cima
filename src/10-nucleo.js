@@ -89,12 +89,12 @@ function texRuido() {
 const U = {
   uTime: { value: 0 }, uSun: { value: new V3(0, 1, 0) }, uFogC: { value: new C3(.5, .6, .7) }, uFogS: { value: new C3(1, .8, .5) }, uFogD: { value: .001 },
   uCloud: { value: .8 }, uAlto: { value: new C3(.02, .12, .16) }, uWind: { value: 1 }, uWet: { value: 0 }, uPl: { value: new V3() }, uNoise: { value: texRuido() }, uRim: { value: new C3(.4, .4, .5) },
-  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null }, uLuz: { value: null }, uLamp: { value: 0 }, uTrim: { value: null }, uCena: { value: null }, uProfT: { value: null }, uTela: { value: new THREE.Vector2(1, 1) }, uRefr: { value: 0 },
+  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null }, uLuz: { value: null }, uChao: { value: null }, uMapaC: { value: null }, uLamp: { value: 0 }, uTrim: { value: null }, uCena: { value: null }, uProfT: { value: null }, uTela: { value: new THREE.Vector2(1, 1) }, uRefr: { value: 0 },
 };
 const DEF = `uniform float uTime,uFogD,uCloud,uWind,uWet;uniform vec3 uSun,uFogC,uFogS,uPl,uRim,uAlto;uniform sampler2D uNoise;varying vec3 vW;`;
-const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.055+vW.y*.02;
-float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).r,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).r;vec3 ca=pow(max(vec3(0.),1.-abs(k1-k2+vec3(-.014,0.,.014))*7.),vec3(4.));
-gl_FragColor.rgb*=1.+(ca*1.25-.18)*uCloud*exp(-d*.006);
+const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.034+vW.y*.013;
+vec4 kz=texture2D(uNoise,vW.xz*.017+uTime*.003);cu+=(kz.gr-.5)*.16;float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).g,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).g;vec3 ca=pow(max(vec3(0.),1.-abs(k1-k2+vec3(-.008,0.,.008))*5.5),vec3(5.));
+gl_FragColor.rgb*=1.+(ca*.6*smoothstep(.36,.66,kz.r)-.06)*uCloud*exp(-d*.028);
 float f=1.-exp(-pow(d*uFogD,1.25));vec3 fc=mix(uFogC,uFogS,pow(max(dot(rd,uSun),0.),5.)*.8);fc=mix(fc,uAlto,smoothstep(.02,.45,rd.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f);}`;
 const WPOS = `{vec4 wp=vec4(transformed,1.);
 #ifdef USE_INSTANCING
@@ -122,7 +122,7 @@ function remenda(m, o = {}) {
     v = v.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=color.rgb;\n' + (o.faixa ? 'vFx=color.a*255.;' : '') + '\n#endif');
     v = v.replace('#include <project_vertex>', WPOS + '\n#include <project_vertex>');
     s.vertexShader = v;
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DEF + (o.fdef || ''));
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n#define QT ' + qi + '\n' + DEF + (o.fdef || ''));
     if (o.cor) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.cor);
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
     if (o.metal) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + o.metal);
