@@ -26,7 +26,7 @@ def nau():
         for k in range(NA):
             if not fura(i,k): bm.faces.new([g[i][k],g[i+1][k],g[i+1][k+1],g[i][k+1]])
     cor=lambda P,N:lin('#4a3629')*(.62+.5*((np.floor(P[:,1:2]*1.15+np.abs(P[:,0:1])*.6)%3)/2)+.22*np.sin(P[:,2:3]*.9+np.floor(P[:,1:2]*1.2)*2.1))+(lin('#2f5a4a')-lin('#4a3629'))*np.clip((4.5-P[:,1:2])/9,0,.55)
-    m.add(finaliza(bm,cor,(.85,0,0,1),32,[('SOLIDIFY',dict(thickness=.45))],T)); tp=lambda x,y,z:T@Vector((x,y,z))
+    m.add(finaliza(bm,cor,MAD,32,[('SOLIDIFY',dict(thickness=.45))],T)); tp=lambda x,y,z:T@Vector((x,y,z))
     # cavername à vista nos rombos
     for z in range(-30,31,3):
         w,h=W0(z)-.35,H0(z)-.35; m.tubo([tp(-math.copysign(abs(math.cos(a))**.8,math.cos(a))*w,abs(math.sin(a))**.72*h,z) for a in np.linspace(.03,math.pi-.03,13)],.26,ESC,MAD,5)
