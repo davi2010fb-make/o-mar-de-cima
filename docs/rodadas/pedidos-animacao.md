@@ -15,3 +15,10 @@ Efeito: pisca cada vez mais rápido antes de explodir; ao levar golpe, amassa, g
 
 ## 2. API de teste (`src/teste-api.txt`)
 Já acrescentei na minha branch `expressa,moveBoca,gesto,GESTOS,FACES,GENTE,M,medusas` ao fim da lista (o BRIEF permite). Se der conflito, some as duas listas.
+
+## 3. Boca nas legendas de cena (`src/80-lugares.js`)
+Texto antigo: `function legenda(q2, t, d = 4) { UI.legenda(q2, t, d); }`
+
+Texto novo: `function legenda(q2, t, d = 4) { UI.legenda(q2, t, d); if (q2 && typeof moveBoca === 'function') moveBoca(q2, Math.min(d, .4 + t.length * .055)); }`
+
+Efeito: Iúna mexe a boca em "Três dias, Caíque." e nas outras legendas com nome.
