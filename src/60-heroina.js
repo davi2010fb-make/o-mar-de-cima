@@ -35,10 +35,10 @@ function maisPerto(r, cosm = -.3, camera2) { let b = null, bd = 1e9; const px = 
 // pedidos guardados: o botão apertado um pouco cedo ainda vale (golpe, avesso, pulo, esquiva)
 const FILA = { atacar: 0, forte: 0, pular: 0, rolar: 0 }, pede = a => { if (FILA[a] > 0) { FILA[a] = 0; return true; } return false; };
 // giro do corpo por mola crítica: começa macio, chega rápido, nunca passa do alvo
-function giraPara(al, w, dt) { const d = angDiff(P.yaw, al), n = Math.max(1, Math.ceil(dt / .01)), h = dt / n; let r = -d; for (let i = 0; i < n; i++) { P.wY += (-w * w * r - 2 * w * P.wY) * h; r += P.wY * h; } P.yaw = al + r; if (P.yaw > Math.PI) P.yaw -= TAU; else if (P.yaw < -Math.PI) P.yaw += TAU; P.gY = 1; }
+function giraPara(al, w, dt) { P.yawAl = al; const d = angDiff(P.yaw, al), n = Math.max(1, Math.ceil(dt / .01)), h = dt / n; let r = -d; for (let i = 0; i < n; i++) { P.wY += (-w * w * r - 2 * w * P.wY) * h; r += P.wY * h; } P.yaw = al + r; if (P.yaw > Math.PI) P.yaw -= TAU; else if (P.yaw < -Math.PI) P.yaw += TAU; P.gY = 1; }
 function pisoEm(x, y, z) { if (P.s < 0) return 'coral'; if (H(x, z) < 2.02 && y < 2.2) return 'agua'; if (apoio.c) return apoio.c.piso || 'madeira'; const b = biomaEm(x, z), i = idx(clamp(Math.round((x + HS) / CEL), 0, NV - 1), clamp(Math.round((z + HS) / CEL), 0, NV - 1)); return mascara[i] > 90 && b !== 3 ? 'grama' : b === 1 ? 'coral' : b === 3 ? 'pedra' : 'areia'; }
 function atualizaIuna(dt) {
-  P.gY = 0; for (const a in FILA) FILA[a] = I.p[a] ? .18 : Math.max(0, FILA[a] - dt);
+  P.gY = 0; P.yawAl = undefined; for (const a in FILA) FILA[a] = I.p[a] ? .18 : Math.max(0, FILA[a] - dt);
   P.tempo += dt; const pos = P.pos, vel = P.vel, livre2 = !P.tonta && !G.cena && P.est !== 'morta', m = livre2 ? mag() : 0, dir = direcao().clone(); if (m > .01) dir.normalize(); else dir.set(0, 0, 0); for (const k of ['tVira', 'inv', 'tCombo', 'foco', 'tonta', 'cdA', 'gesto', 'alerta', 'cdR']) P[k] = Math.max(0, (P[k] || 0) - dt); P.dano = Math.max(0, P.dano - dt * 2); P.gira = Math.max(0, P.gira - dt * 2.4);
   if (P.est === 'morta') { P.tm += dt; vel.y -= P.s * 20 * dt; pos.y += vel.y * dt; const a = apoio(pos.x, pos.y, pos.z, P.s); if (P.s * (pos.y - a) < 0) pos.y = a; return; }
   if (livre2 && I.p.virar) viraGravidade(); if (livre2 && I.p.arpao && !P.gancho) arpao(); P.tAl = (P.tAl || 0) - dt; if (P.tAl < 0) { P.tAl = .08; P.alvo = P.gancho ? null : alvoArpao(); }

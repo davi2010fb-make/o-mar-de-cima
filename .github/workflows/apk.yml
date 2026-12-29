@@ -14,6 +14,7 @@ jobs:
         with: { gradle-version: '8.9' }
       - run: cp O-Mar-de-Cima.html android/app/src/main/assets/index.html
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+      - run: mkdir -p ~/.android && cp android/debug.keystore ~/.android/debug.keystore # assinatura fixa: o APK novo atualiza por cima do antigo
       - run: gradle -p android assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk O-Mar-de-Cima.apk
       - name: Anexar na versão

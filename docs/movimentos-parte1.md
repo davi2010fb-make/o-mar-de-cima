@@ -32,3 +32,14 @@ História, missões, mapa e formato do save não mudaram.
 ## Origem e licença dos sons
 
 Todos os sons desta parte são gerados por código no próprio jogo. Nenhum arquivo de áudio foi baixado. Autoria original do projeto.
+
+## Versão 1.2, depois da opinião do jogador
+
+O jogador viu pernas tortas e abertas e corpo travado. Estava certo: a conferência anterior olhava quase só de lado.
+
+- Pés a cerca de 9 cm um do outro andando (antes 20 cm), joelhos e pontas dos pés para a frente, também em curva e com a espada na mão.
+- Quadril e ombros giram e inclinam em sentidos opostos; cada passo varia um pouco.
+- Tronco, cabeça, braços e mãos seguem por molas: chegam com atraso e passam um pouco do ponto.
+- Cabeça e ombros entram na curva antes do quadril.
+- Parada: o peso troca de perna a cada 3 a 6 segundos e o corpo responde.
+- Defesa em postura de luta, sem tapar o rosto.

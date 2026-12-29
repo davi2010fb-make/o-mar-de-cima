@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
   namespace 'com.marcima.jogo'
   compileSdk 34
-  defaultConfig { applicationId 'com.marcima.jogo'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+  defaultConfig { applicationId 'com.marcima.jogo'; minSdk 26; targetSdk 34; versionCode 12; versionName '1.2' }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
