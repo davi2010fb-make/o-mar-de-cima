@@ -119,7 +119,7 @@ function colMod(nome, x, y, z, ry = 0, s = 1) {
   const co = Math.cos(ry), si = Math.sin(ry), out = [], P = (a, b) => [x + (a * co + b * si) * s, z + (-a * si + b * co) * s];
   for (const c of MOD[nome].col) { if (c[0] === 'c') { const [px, pz] = P(c[1], c[2]); out.push(addCol({ t: 'c', x: px, z: pz, r: c[3] * s, y0: y + c[4] * s, y1: y + c[5] * s })); } else { const [px, pz] = P(c[1], c[2]), a = ry + c[5] * Math.PI / 180; out.push(addCol({ t: c[0], x: px, z: pz, hw: c[3] * s, hd: c[4] * s, cs: Math.cos(a), sn: Math.sin(a), y0: y + c[6] * s, y1: y + c[7] * s, rise: (c[8] || 0) * s })); } } return out;
 }
-function raio(o, d, max, passo = .5) { for (let t = passo; t < max; t += passo) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y < H(x, z) || dentroIlha(x, y, z)) return t; for (const c of perto(x, z)) if (y > c.y0 && penetra(c, x, z, .05).d > 0 && y < topoCol(c, x, z)) return t; } return max; }
+function raio(o, d, max, passo = .5) { for (let t = passo; t < max; t += passo) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y < H(x, z) || dentroIlha(x, y, z)) return t; for (const c of perto(x, z)) if (y > c.y0 && !(raio.fino && (c.t === 'c' ? c.r < .55 : c.hw < .62 && c.hd < .62)) && penetra(c, x, z, .05).d > 0 && y < topoCol(c, x, z)) return t; } return max; }
 
 // ===== Vegetação: 3 níveis de malha + impostor, em células recortadas por visão e por oclusão =====
 const VEG = {}, CV = 25; let folhasMat, celV = new Map();
