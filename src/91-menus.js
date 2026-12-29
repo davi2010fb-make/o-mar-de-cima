@@ -116,6 +116,6 @@ function cameraTitulo(dt) {
   Som.titulo(); const t = G.tS = (G.tS || 0) + dt, em = camera.aspect < .9, D = [17, 12, 12], so1 = semMov || qi === 0; let k = G.tP || 0; $('#veu').classList.toggle('on', !so1 && t > D[k] - .75); if (!so1 && t > D[k]) { G.tP = k = (k + 1) % 3; G.tS = 0; }
   const u = G.tS, c0 = ancObj[0], b = baleias[0];
   if (k === 0 || so1) { const a = 2.75 + .62 + (semMov ? 0 : Math.sin(u * .1) * .13), d = em ? 3.9 : 3.2 - (semMov ? 0 : u * .012); const ry = a + Math.PI, l = em ? 0 : 1.15 * Math.min(1.25, camera.aspect / 1.78); olha(P.pos.x + Math.sin(a) * d, P.pos.y + (em ? 1 : .75), P.pos.z + Math.cos(a) * d, P.pos.x + Math.cos(ry) * l, P.pos.y + (em ? 1.05 : 1.75), P.pos.z - Math.sin(ry) * l, em ? 60 : 52); }
-  else if (k === 1) { const a = .7 + u * .014; const px = c0.x + Math.sin(a) * 46 + 14, pz = c0.z + Math.cos(a) * 46, l = innerHeight < 521 && !em ? 25 : em ? 0 : 16; olha(px, c0.y + 5 + u * .5, pz, c0.x - l, c0.y + 34 + u * 1.3, c0.z, 56); }
-  else { const ox = 34 - u * .35, oz = 22, n = hyp(ox, oz), l = em ? 0 : 9.5; olha(b.pos.x + ox, MAR + 8 + u * .12, b.pos.z + oz, b.pos.x - oz / n * l, b.pos.y + (em ? 5 : 1.5), b.pos.z + ox / n * l, em ? 74 : 54); }
+  else if (k === 1) { const a = .7 + u * .014; const px = c0.x + Math.sin(a) * 46 + 14, pz = c0.z + Math.cos(a) * 46, l = innerHeight < 521 && !em ? 50 : em ? 0 : 16; olha(px, c0.y + 5 + u * .5, pz, c0.x - l, c0.y + 34 + u * 1.3, c0.z, 56); }
+  else { const lg = !em && innerHeight < 521 ? 1.3 : 1, ox = (34 - u * .35) * lg, oz = 22 * lg, n = hyp(ox, oz), l = em ? 0 : lg > 1 ? 31 : 9.5; olha(b.pos.x + ox, MAR + 8 + u * .12, b.pos.z + oz, b.pos.x - oz / n * l, b.pos.y + (em ? 5 : 1.5), b.pos.z + ox / n * l, em ? 74 : 54); }
 }
