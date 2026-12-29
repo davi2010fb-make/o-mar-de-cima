@@ -59,9 +59,12 @@ def pinta_cab(c,b='#ddd5c2',s='#6f6a72',l='#fffaf0'):
 
 # ================= corpo =================
 OSSOS=__import__('gente_ossos').OSSOS+[('x_ca1','cabeca',(0,1.70,-.112),(0,1.55,-.158),.02),('x_ca2','x_ca1',(0,1.55,-.158),(0,1.38,-.18),.02),('x_ca3','x_ca2',(0,1.38,-.18),(0,1.2,-.182),.02)]+[('x_f%d%s'%(i,L),'tronco' if i==1 else 'x_f%d%s'%(i-1,L),(x*.05,1.44-.2*(i-1),-.105-.02*(i-1)),(x*.055,1.44-.2*i,-.105-.02*i),.03) for L,x in(('E',1),('D',-1)) for i in(1,2,3,4)]+[('x_oE','cabeca',OLHO,(OLHO[0],OLHO[1],.09),.01),('x_oD','cabeca',(-OLHO[0],OLHO[1],OLHO[2]),(-OLHO[0],OLHO[1],.09),.01),('x_pal','cabeca',(0,OLHO[1],OLHO[2]),(0,OLHO[1],.09),.01)]
+# Formas do corpo: 0 = original, 1 = leve, 2 = média (padrão), 3 = acentuada. Tudo o que veste nasce por cima desta forma.
+import os; CORPO=int(os.environ.get('CORPO','2'))
+def k_(*v): return v[CORPO]
 def tronco_nu(): # base do corpo, sem braços
-    return espelha(junta([eli((0,1.325,-.012),(.115,.1,.09)),eli((.05,1.385,-.022),(.085,.05,.066),(0,0,-14)),eli((0,1.18,-.006),(.088,.1,.074)),eli((0,1.03,-.008),(.118,.085,.088)),eli((.054,1.315,.052),(.05,.047,.048)),eli((.06,.972,-.05),(.07,.074,.066)),tubo([(0,1.40,-.03),(0,1.46,-.024)],[.062,.05]),
-        tubo([(.083,.965,-.006),(.092,.82,.01),(.098,.66,.012),(.101,.525,.006)],[.083,.0775,.062,.05]),eli((.101,.505,.016),(.043,.05,.046)),tubo([(.101,.5,.0),(.1035,.38,-.016),(.104,.25,-.018),(.104,.12,-.02)],[.0465,.053,.041,.034]),eli((.104,.37,-.034),(.034,.075,.032))],[0,.04,.055,.06,.03,.035,.05,.05,.02,.02,.02]))
+    return espelha(junta([eli((0,1.325,-.012),(.115,.1,.09)),eli((.05,1.385,-.022),(k_(.085,.086,.088,.089),.05,k_(.066,.067,.068,.069)),(0,0,-14)),eli((0,1.18,-.006),(k_(.088,.087,.086,.086),.1,k_(.074,.0735,.073,.073))),eli((0,1.03,-.008),(k_(.118,.122,.127,.132),.085,k_(.088,.089,.091,.093))),eli((k_(.054,.057,.060,.063),k_(1.315,1.311,1.307,1.303),k_(.052,.058,.0635,.069)),(k_(.05,.0545,.0595,.0655),k_(.047,.0525,.058,.064),k_(.048,.0535,.0595,.066)),(k_(0,4,6,8),k_(0,8,10,12),0)),eli((k_(.06,.0615,.0635,.066),k_(.972,.969,.966,.963),k_(-.05,-.058,-.0655,-.072)),(k_(.07,.0735,.078,.083),k_(.074,.078,.082,.087),k_(.066,.0735,.081,.0875))),tubo([(0,1.40,-.03),(0,1.46,-.024)],[.062,.05]),
+        tubo([(.083,.965,-.006),(.092,.82,.01),(.098,.66,.012),(.101,.525,.006)],[k_(.083,.0855,.089,.0925),k_(.0775,.0795,.0825,.0855),k_(.062,.063,.0645,.066),.05]),eli((.101,.505,.016),(.043,.05,.046)),tubo([(.101,.5,.0),(.1035,.38,-.016),(.104,.25,-.018),(.104,.12,-.02)],[.0465,.053,.041,.034]),eli((.104,.37,-.034),(.034,.075,.032))]+([eli((.056,k_(0,1.352,1.351,1.350),k_(0,.036,.040,.044)),(.05,.05,.036),(-14,0,0))] if CORPO else []),[0,.04,.055,.06,k_(.03,.04,.046,.052),k_(.035,.04,.045,.05),.05,.05,.02,.02,.02]+([.04] if CORPO else [])))
 def dobras(P,y0,larg,amp,n=3.,ph=0.,z=1.): a=np.arctan2(P[:,2]*z,P[:,0]); return amp*np.exp(-((P[:,1]-y0)/larg)**2)*(np.sin((P[:,1]-y0)/larg*n*3.1+a*1.0+ph+fbm(P,14,2)*5))
 def traje():
     b0=tronco_nu(); bE,bD=braco_nu(1),braco_nu(-1); om=espelha(junta([tubo([(.03,1.432,-.03),(.10,1.432,-.028),(.158,1.412,-.016)],[.034,.036,.046]),eli((.128,1.345,-.045),(.04,.07,.04))],.03)); b=lambda P:smin(smin(b0(P),om(P),.045),np.minimum(bE(P),bD(P)),.034*ss(1.27,1.34,P[:,1])+.0005); b.bb=(np.min([b0.bb[0],bD.bb[0]],0),np.max([b0.bb[1],bE.bb[1],om.bb[1]],0)); lat=lambda P:ss(.165,.19,np.abs(P[:,0]))*(P[:,1]>.88); f=lambda P:b(P)+(dobras(P,1.165,.035,.0018,3)+dobras(P,1.33,.03,.0014,2.5,2.))*lat(P)+(1-lat(P))*(dobras(P,.53,.05,.0022)+dobras(P,1.09,.05,.0018,2.5)+dobras(P,.9,.07,.0022,2.2,1.)+dobras(P,.3,.06,.0015,2.4)); f.bb=b.bb
@@ -72,7 +75,7 @@ def traje():
         x,r,m,e=pano(c,'#17404b','#071a24','#3c7f86',mm,'#8fc7bd',40,520); A=c.P.copy(); A[:,0]=np.abs(A[:,0]); k=ss(.054,.046,np.hypot(A[:,0]-.103,(A[:,1]-.51)*.72))*(A[:,2]>.0); x=mix(x,couro(c,'#3b2a2a','#150c10','#7d5a48')[0],k); r=np.where(k>.5,.6,.66); r=r-.16*ss(.5,.7,fbm(c.P,30,3))
         q=np.minimum(br[0](c.P)[0],br[1](c.P)[0]); g=ss(.0034,.0018,q); x=mix(x,cheio(c,'#59efe0'),g); s=sal(c,.40,.55,.28); x=mix(x,cheio(c,'#8fb5b0'),s); an=np.minimum(np.abs(c.P[:,1]-1.24),np.abs(c.P[:,1]-1.222)); x=mix(x,cheio(c,'#d9cfb4')*.85,ss(.0042,.003,an)*(c.P[:,0]<-.165)); return x,r,0,g*.42
     def det(P): A=P.copy(); A[:,0]=np.abs(A[:,0]); k=np.hypot(A[:,0]-.103,(A[:,1]-.51)*.72); q=np.minimum(br[0](P)[0],br[1](P)[0]); return mm(P)[0]+.0018*ss(.054,.048,k)*(A[:,2]>0)+.0014*ss(.0045,.0025,q)+.00012*np.sin(P[:,0]*1300)*np.sin((P[:,1]+P[:,2]*.6)*1300)
-    p=Peca('traje',f,pinta,['quadril','barriga','tronco','ovE','ovD','brE','brD','anE','anD','maoE','maoD','coE','coD','caE','caD'],.006,5600,det=det,sim=True); return p,b0
+    p=Peca('traje',f,pinta,['quadril','barriga','tronco','ovE','ovD','brE','brD','anE','anD','maoE','maoD','coE','coD','caE','caD'],.006,6900 if CORPO else 5600,det=det,sim=True); bc=(lambda P:smin(b0(P),om(P),.045)) if CORPO else b0; bc.bb=(np.min([b0.bb[0],om.bb[0]],0),np.max([b0.bb[1],om.bb[1]],0)); return p,b0,bc
 def braco_nu(s): return junta([eli((s*.166,1.402,-.013),(.054,.058,.053)),tubo([(s*.170,1.40,-.012),(s*.196,1.28,-.012),(s*.213,1.165,-.012)],[.046,.040,.0325]),eli((s*.199,1.285,.006),(.028,.052,.03)),tubo([(s*.213,1.17,-.012),(s*.222,1.08,-.003),(s*.234,.925,.012)],[.0325,.0365,.0225])],[0,.03,.02,.02])
 def mao(s,pele=True,luva='#2a1d1c',b='#9d6344',gr=1.,extra=None):
     X=s*.2385; dd=[]; un=[]
@@ -113,27 +116,30 @@ def bota(s):
         fx=cx+s*rr*.72; fz=dz+rr*.74; an=math.degrees(math.atan2(s*.72,.74)); fv=corta(caixa((fx,y+.003,fz),(.021,.024,.006),.0025,(0,an,0)),caixa((fx,y+.003,fz),(.0115,.0145,.02),.002,(0,an,0)),.002); fv=junta([fv,tubo([(fx-.008*math.cos(math.radians(an)),y+.003,fz+.002+.008*math.sin(math.radians(an))),(fx+.009*math.cos(math.radians(an)),y+.004,fz+.0035-.009*math.sin(math.radians(an)))],[.0014,.0014],1)],.001)
         o.append(Peca('fivela'+L,fv,lambda c:metal(c),'ca'+L,.0013,170,det=det_metal,dens=1.1))
     return o
+def ponte(corpo): # o couro passa reto entre os seios em vez de colar no corpo
+    if not CORPO: return corpo
+    g=junta([corpo,eli((0,1.300,k_(0,.052,.058,.064)),(.070,k_(0,.058,.062,.066),k_(0,.047,.052,.057)))],.062); g.bb=(corpo.bb[0]-V(0,0,.0),corpo.bb[1]+V(0,0,.03)); return g
 def colete(corpo):
-    nu=lambda P:corpo(P)-.0075; dec=lambda P:np.maximum(np.maximum(P[:,1]-(1.405-.55*np.clip(.075-np.abs(P[:,0]),0,1)*(P[:,2]>0)+.02*(P[:,2]<0)),1.055-P[:,1]-.02*np.cos(P[:,0]*22)*(P[:,2]>0)),np.hypot((np.abs(P[:,0])-.178),(P[:,1]-1.385)*.8)*-1+.062)
-    f=lambda P:smax(np.abs(nu(P)-.001)-.0052,dec(P),.005); f.bb=(V(-.17,1.03,-.14),V(.17,1.44,.14)); meio=lambda P:np.abs(P[:,0])-.0065; g=lambda P:smax(f(P),-np.maximum(meio(P),-P[:,2]),.004); g.bb=f.bb
+    nu=lambda P:corpo(P)-.0075; dec=lambda P:np.maximum(np.maximum(P[:,1]-(1.405-.55*np.clip(.075-np.abs(P[:,0]),0,1)*(P[:,2]>0)+.02*(P[:,2]<0)),1.055-P[:,1]-.02*np.cos(P[:,0]*22)*(P[:,2]>0)),np.hypot((np.abs(P[:,0])-.178),(P[:,1]-1.385)*(.8 if not CORPO else .72))*-1+(.062 if not CORPO else .058))
+    f=lambda P:smax(np.abs(nu(P)-.001)-.0052,dec(P),.005); f.bb=(V(-.185,1.02,-.17),V(.185,1.44,.175)); meio=lambda P:np.abs(P[:,0])-.0065; g=lambda P:smax(f(P),-np.maximum(meio(P),-P[:,2]),.004); g.bb=f.bb
     q=lambda *p:projeta(lambda P:nu(P)-.0065,V(*p),6)
     L=[];
     for s in(1,-1): L+=[q([s*.02,1.34,.12],[s*.02,1.2,.12],[s*.02,1.075,.12]),q([s*.075,1.38,.1],[s*.09,1.28,.1],[s*.07,1.16,.1],[s*.075,1.075,.1]),q([s*.1,1.36,-.1],[s*.075,1.2,-.1],[s*.09,1.06,-.1])]
     mm=costuras(L); pl=lambda P:worley(P*V(1,.75,1),21)
     def pinta(c): x,r,m,e=couro(c,'#6d3f26','#22100b','#c78a55',mm); w=worley(c.P,75); lado=ss(.05,.075,np.abs(c.P[:,0]))*(c.P[:,2]>-.02)*ss(1.31,1.28,c.P[:,1]); y=base(c,'#9a6a40','#3d2014','#d9a873',1,80,(1,1,1)); y=y*(.75+.45*w[2])[:,None]; x=mix(x,mix(x,y,.75),lado); return x,np.clip(r+lado*.16,0,1),0,0
     def det(P): w=worley(P,75); lado=ss(.05,.075,np.abs(P[:,0]))*(P[:,2]>-.02)*ss(1.31,1.28,P[:,1]); return mm(P)[0]+det_couro(P)+lado*.0011*ss(.0,.2,w[1]-w[0])
-    o=[Peca('colete',g,pinta,['barriga','tronco','quadril'],.0042,1700,det=det,sim=True)]
+    o=[Peca('colete',g,pinta,['barriga','tronco','quadril'],.0036 if CORPO else .0042,2900 if CORPO else 1700,det=det,sim=True)]
     # cadarço de corda cruzado na frente e ilhoses de bronze
     ys=np.linspace(1.085,1.325,7); il=[]; cs=[]
     for i,y in enumerate(ys):
         for s in(1,-1): il.append(q([s*.017,y,.12])[0])
     for i in range(6): cs+=[corda_malha([il[i*2]+V(0,0,.003),(il[i*2]+il[i*2+3])/2+V(0,0,.0065),il[i*2+3]+V(0,0,.003)],.0024,60,2,3),corda_malha([il[i*2+1]+V(0,0,.003),(il[i*2+1]+il[i*2+2])/2+V(0,0,.0045),il[i*2+2]+V(0,0,.003)],.0024,60,2,3)]
-    for s in(1,-1): cs.append(corda_malha([il[-1 if s<0 else -2]+V(0,0,.004),V(s*.03,1.315,.135),V(s*.034,1.275,.138),V(s*.026,1.235,.134)],.0024,60,3,3))
+    for s in(1,-1): cs.append(corda_malha([il[-1 if s<0 else -2]+V(0,0,.004)]+([V(s*.03,1.315,.135),V(s*.034,1.275,.138),V(s*.026,1.235,.134)] if not CORPO else [q([s*a,y,.13])[0]+V(0,0,.005) for a,y in((.03,1.315),(.034,1.275),(.026,1.235))]),.0024,60,3,3))
     o.append(Peca('cadarco',None,lambda c:pano(c,'#d8c69a','#6b5336','#fff2cf'),['barriga','tronco'],malha=soma(*cs),dens=.7)); 
     o.append(Peca('ilhos',None,lambda c:metal(c),['barriga','tronco'],malha=soma(*[tubo_malha([p+V(math.cos(a)*.0052,math.sin(a)*.0052,.0005) for a in np.linspace(0,2*np.pi,8)[:-1]],.0017,4,1,volta=True) for p in il]),dens=.8))
     return o
 def cinto(corpo):
-    o=[]; b=lambda P:corpo(P*V(1,1,1)); f=lambda P:smax(np.abs(b(P)-.0125)-.0052,np.abs(P[:,1]-1.028-.05*P[:,0]*.35)-.0185,.004); f.bb=(V(-.17,.98,-.16),V(.17,1.08,.14)); yy=lambda s:[(math.cos(a)*.3,1.028+math.cos(a)*.3*.0+s*.0135,math.sin(a)*.3) for a in np.linspace(0,2*np.pi,30)]
+    o=[]; b=lambda P:corpo(P*V(1,1,1)); f=lambda P:smax(np.abs(b(P)-.0125)-.0052,np.abs(P[:,1]-1.028-.05*P[:,0]*.35)-.0185,.004); f.bb=(V(-.195,.98,-.19),V(.195,1.08,.17)); yy=lambda s:[(math.cos(a)*.3,1.028+math.cos(a)*.3*.0+s*.0135,math.sin(a)*.3) for a in np.linspace(0,2*np.pi,30)]
     sp=lambda P:projeta(lambda Q:b(Q)-.0175,P,8); m=costuras([sp(V(*[(math.cos(a)*.14,1.028+s*.0135+.0175*math.cos(a)*.14*0,math.sin(a)*.11) for a in np.linspace(0,2*np.pi,28)])) for s in(1,-1)],.012,.0012)
     o.append(Peca('cinto',f,lambda c:couro(c,'#4a2a1e','#170b08','#a8714a',m,gasto=1.4),['quadril'],.0038,640,det=lambda P:m(P)[0]+det_couro(P)))
     fz=float(sp(V([0,1.03,.12]))[0,2]); fv=junta([corta(caixa((0,1.030,fz+.003),(.058,.05,.008),.006),caixa((0,1.030,fz+.003),(.034,.027,.03),.005),.002),toro((0,1.030,fz+.006),.0085,.0028,(90,0,0)),tubo([(-.018,1.030,fz+.005),(.02,1.0305,fz+.007)],[.0026,.0022],1)],.002)
@@ -149,7 +155,7 @@ def cinto(corpo):
     for i in range(3): vo.append(corda_malha([p1+V(-.012-.004*i,-.045+.045*math.cos(a)*1.0-.004*i,.034*math.sin(a)) for a in np.linspace(0,2*np.pi*.97,14)],.0042,40,1,4))
     o.append(Peca('rolo',None,lambda c:pano(c,'#c9ad78','#553a22','#f3deac'),'quadril',malha=soma(*vo),dens=.7))
     # tira da coxa com faquinha
-    cx=-.0945; t=lambda P:smax(np.abs(corpo(P)-.0035)-.0042,np.abs(P[:,1]-.80+.0*P[:,0])-.0145,.004); t2=lambda P:np.maximum(t(P),P[:,0]+.002); t2.bb=(V(-.2,.77,-.1),V(-.005,.83,.12)); o.append(Peca('tira_coxa',t2,lambda c:couro(c,'#4a2a1e','#170b08','#a8714a',gasto=1.3),['coD'],.0034,320,det=det_couro))
+    cx=-.0945; t=lambda P:smax(np.abs(corpo(P)-.0035)-.0042,np.abs(P[:,1]-.80+.0*P[:,0])-.0145,.004); t2=lambda P:np.maximum(t(P),P[:,0]+.002); t2.bb=(V(-.215,.77,-.12),V(-.005,.83,.13)); o.append(Peca('tira_coxa',t2,lambda c:couro(c,'#4a2a1e','#170b08','#a8714a',gasto=1.3),['coD'],.0034,320,det=det_couro))
     q0=projeta(corpo,V([-.2,.80,.02]),8)[0]; fa=junta([caixa(q0+V(-.009,-.012,0),(.013,.085,.028),.005,(0,0,2))],.002); cb=junta([tubo([q0+V(-.0105,.032,0),q0+V(-.012,.068,.001),q0+V(-.0125,.088,.003)],[.0085,.0078,.0098],3)],.002); o+= [Peca('bainha',fa,lambda c:couro(c,'#33231f','#0c0606','#8f644a',gasto=1.6),'coD',.0026,140,det=det_couro),Peca('cabo',cb,lambda c:couro(c,'#b8a47c','#4f3a24','#f0e2b8'),'coD',.0022,150,det=lambda P:.0011*np.sin(P[:,1]*900+np.arctan2(P[:,2],P[:,0]-q0[0]+.011)*1.)),Peca('guarda',caixa(q0+V(-.0105,.0335,0),(.017,.006,.036),.0025),lambda c:metal(c),'coD',.0018,90,det=det_metal)]
     return o
 def cachecol():
@@ -161,7 +167,7 @@ def cachecol():
     for s,L in((1,'E'),(-1,'D')):
         n=22; R=[]; m=7
         for i in range(n):
-            t=i/(n-1); y=1.445-.80*t*(1 if s>0 else .92); z=-.108-.085*t-.012*math.sin(t*5+s); w=.036+.012*math.sin(t*2.6)-.004*t; tw=.25*math.sin(t*3+s); li=[]
+            t=i/(n-1); y=1.445-.80*t*(1 if s>0 else .92); z=-.108-.085*t-.012*math.sin(t*5+s)-k_(0,.002,.006,.017)*math.exp(-((y-.965)/.16)**2); w=.036+.012*math.sin(t*2.6)-.004*t; tw=.25*math.sin(t*3+s); li=[]
             for u in np.linspace(-1,1,m): li.append((s*.05+s*.006*t+u*w*math.cos(tw),y-(.012*abs(u) if i==n-1 else 0)-.006*math.sin(u*9+s)*(i==n-1),z-.0075*math.cos(u*4.2+t*3)*(.5+t)+u*w*math.sin(tw)))
             fr=np.array(li); R.append(np.r_[fr+V(0,0,-.0026),fr[::-1]+V(0,0,.0026)])
         fl=[]
@@ -244,4 +250,4 @@ def enfeites(corpo):
     return o
 ESC=(1.09,1.5,-.018) # cabeça estilizada: fator, base, ajuste
 def tudo():
-    pe=cabeca(); t,b=traje(); L=[Peca('cabeca',pe,pinta_pele,['pescoco','cabeca','tronco'],.0024,6000,det=det_pele,sim=True,foco=FOCO,dens=1.5)]+olhos()+sobrancelhas(pe)+[t]+[mao(1),mao(-1)]+bota(1)+bota(-1)+colete(b)+cinto(b)+cachecol()+ombreira()+tira_peito(b)+manopla()+bracadeira()+cabelos(pe)+oculos(pe)+enfeites(b); L[0].aomin=lambda P:.72*ss(1.635,1.655,P[:,1])*ss(.06,.03,P[:,2]); return L
+    pe=cabeca(); t,b,bc=traje(); L=[Peca('cabeca',pe,pinta_pele,['pescoco','cabeca','tronco'],.0024,6000,det=det_pele,sim=True,foco=FOCO,dens=1.5)]+olhos()+sobrancelhas(pe)+[t]+[mao(1),mao(-1)]+bota(1)+bota(-1)+colete(ponte(bc))+cinto(b)+cachecol()+ombreira()+tira_peito(ponte(bc))+manopla()+bracadeira()+cabelos(pe)+oculos(pe)+enfeites(ponte(bc)); L[0].aomin=lambda P:.72*ss(1.635,1.655,P[:,1])*ss(.06,.03,P[:,2]); return L

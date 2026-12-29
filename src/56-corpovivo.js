@@ -30,7 +30,7 @@ class CorpoVivo extends Corpo {
         const pt = Math.sign, eA = v => pt(v) * Math.pow(Math.abs(v), .86), arm = a.armada ? 1 : 0, q = (n, v) => { const o = j[n]; j[n] = [0, 1, 2].map(i => lerp(o[i] || 0, v[i] || 0, cr)); };
         for (const [L, k, sg, vr] of [['E', 1, 1, va], ['D', -1, -1, vb]]) {
           const u = eA(C(w1 - .2)) * sg, u2 = C(w1 - .62) * sg, u3 = C(w1 - 1.05) * sg, tr = Math.max(0, u), fr = Math.max(0, -u), pre = arm && k < 0, amp = (pre ? .13 : lerp(.96, 1.08, r2)) * vr, cen = pre ? 1.02 : lerp(.27, .25, r2);
-          q('br' + L, [(cen + u * amp) * (dz < -.3 ? .6 : 1) - incZ * .35, k * fr * (pre ? .1 : .3), k * (pre ? .34 : .1 + tr * .05 - fr * .05)]);
+          q('br' + L, [(cen + (u < 0 ? u * .8 : u) * amp) * (dz < -.3 ? .6 : 1) - incZ * .35, k * fr * (pre ? .1 : .3), k * (pre ? .34 : .1 + tr * .05 - fr * .05)]);
           q('an' + L, [pre ? -.42 + u2 * .09 : -1.56 + u2 * .34, 0, -k * (.1 + fr * .16)]);
           q('mao' + L, [pre ? 1.42 + u3 * .1 : .04 + u3 * .24, 0, -k * .06 + u2 * .08]);
           q('ov' + L, [0, u * (pre ? .1 : .26), k * (.02 + sobe * .035 + fr * .05)]);
@@ -62,6 +62,16 @@ class CorpoVivo extends Corpo {
     const usa = a.maoE || j.duas && a.cabo && j.duas[0] > .02; if (a.maoE) this.braco('E', a.maoE, a.kMaoE ?? 1); if (j.duas && a.cabo) this.braco('E', a.cabo(_v4.clone()), clamp(j.duas[0])); this.qBr ??= [new THREE.Quaternion(), new THREE.Quaternion()]; if (usa) { this.qBr[0].copy(J0.brE.quaternion); this.qBr[1].copy(J0.anE.quaternion); this.kBr = 1; } else if (this.kBr > .01) { this.kBr *= Math.exp(-dt * 13); J0.brE.quaternion.slerp(this.qBr[0], this.kBr); J0.anE.quaternion.slerp(this.qBr[1], this.kBr); }
     // nenhuma junta do braço passa de uma velocidade possível: elimina estalos nas trocas de ação
     this.qA ??= {}; const mxA = 34 * Math.max(dt, .008); for (const n of ['ovE', 'ovD', 'brE', 'brD', 'anE', 'anD']) { const q = J0[n].quaternion, v = this.qA[n]; if (v) { const g = v.angleTo(q); if (g > mxA) q.copy(_q3.copy(v).slerp(q, mxA / g)); v.copy(q); } else this.qA[n] = q.clone(); }
+    if (J0.x_buE) for (const L of ['E', 'D']) this.desviaBraco(L);
+  }
+  // o braço contorna o busto em vez de atravessar: acha o ponto mais fundo e gira o ombro só o necessário
+  desviaBraco(L) {
+    const J0 = this.h.j, ov = J0['ov' + L], br = J0['br' + L], an = J0['an' + L], mao = J0['mao' + L], B = this.bB ??= [0, 1, 2, 3].map(() => new V3()), C = this.bC ??= [new V3(.06, .107, .066), new V3(-.06, .107, .066)], R = [.036, .042, .026], q = this.bQ ??= new THREE.Quaternion(), q2 = this.bQ2 ??= new THREE.Quaternion();
+    for (let it = 0; it < 3; it++) {
+      B[0].copy(br.position).applyQuaternion(ov.quaternion).add(ov.position); q.copy(ov.quaternion).multiply(br.quaternion); B[1].copy(an.position).applyQuaternion(q).add(B[0]); q.multiply(an.quaternion); B[2].copy(mao.position).applyQuaternion(q).add(B[1]); q.multiply(mao.quaternion); B[3].set(0, -.07, .01).applyQuaternion(q).add(B[2]);
+      let fun = 0; for (let s = 0; s < 3; s++) for (let i = s ? 0 : 4; i <= 6; i++) { _v1.lerpVectors(B[s], B[s + 1], i / 6); for (const c of C) { const d = .068 + R[s] - _v1.distanceTo(c); if (d > fun) { fun = d; _v2.copy(_v1); _v3.subVectors(_v1, c); } } }
+      if (fun <= 0) return; _v3.z = Math.max(_v3.z, .02); _v3.normalize(); _v2.sub(B[0]); const l = _v2.length(); _v4.crossVectors(_v2, _v3); const sn = _v4.length() / l; if (sn < .15) return; _v4.normalize(); q2.setFromAxisAngle(_v4, Math.min(.5, fun / (l * sn))); q.copy(ov.quaternion).invert().multiply(q2).multiply(ov.quaternion); br.quaternion.premultiply(q);
+    }
   }
   pernasVivas(dt, a, ctx, m) {
     const J0 = this.h.j, Q = J0.quadril, { anda, sp, F, D, ciclo, r, corre, dx, dz, am } = m, pes = a.pes ? passoDe(a.pes, a.t ?? 0) : null, alvo = { E: new V3(), D: new V3() }, pit = { E: 0, D: 0 }, pr = this.prim, tr0 = this.troca;
