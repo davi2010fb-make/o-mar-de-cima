@@ -94,7 +94,7 @@ def cenario():
                 def cor(P,N):
                     e=np.linalg.norm(P*np.array([.75,1,.75])-np.array([0,y0,0]),axis=1)[:,None]/H; x=(P@np.array(t))[:,None]; an=np.arctan2(x,P[:,1:2]-y0+.4)
                     c=lin('#6b2c4a')+(lin('#c25f82')-lin('#6b2c4a'))*np.clip(e*1.25-.1,0,1); c=c*(.82+.22*np.sin(an*42)); return c+(lin('#eec0ae')-c)*np.clip((e-.74)/.26,0,1)**1.6*.8
-                m.add(finaliza(bm,cor,(.72,0,.01,.7),75,[('SOLIDIFY',dict(thickness=.045,offset=0))]))
+                m.add(finaliza(bm,cor,(.72,0,.03,.7),75,[('SOLIDIFY',dict(thickness=.045,offset=0))]))
             for a,W,H,cur in((.2,1.5,2.75,.35),(1.55,1.25,2.35,.75),(2.75,1.35,2.6,.6),(3.95,1.2,2.1,.95),(5.2,1.3,2.4,.8)): folha(a,W,H,cur)
             for a,W,H,cur in((.9,.85,1.25,1.25),(3.3,.8,1.15,1.3),(4.7,.8,1.0,1.2)): folha(a,W,H,cur,NU=12,NV=3)
         if k==3: # coral-cérebro: gomos juntos, sulco escuro
