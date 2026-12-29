@@ -2,7 +2,7 @@
 const CATS = { armas: 'Armas', roupas: 'Roupas', consumo: 'Provisões', materiais: 'Materiais', chave: 'Itens-chave', achados: 'Achados' }, CAT0 = Object.keys(CATS), RAR = ['Comum', 'Raro', 'Lendário'], PILHA = 10, VAGAS_B = 16;
 // at: multiplicadores que valem no jogo. dano, ritmo, postura, alcance | defesa (dano sofrido), passo, folego (gasto de ar), pressao, cura
 const ITENS = {
-  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Lia cortou esta lâmina da quilha do barco que caiu com você. Ainda cheira a breu quando esquenta.' },
+  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Caíque cortou esta lâmina da quilha velha do barco de vocês. Ainda cheira a breu quando esquenta.' },
   ferro: { c: 'armas', n: 'Ferro de Afogado', r: 0, m: 'ferro', L: 1.18, costas: 1, at: { dano: 1.4, ritmo: .78, postura: 1.65, alcance: 1.15 }, mat: 'rebite', d: 'Os Afogados arrastam estes ferros pelo fundo há quinze anos. O dono deste largou primeiro.' },
   coralina: { c: 'armas', n: 'Lâmina Coralina', r: 1, m: 'coralina', L: .86, at: { dano: .84, ritmo: 1.28, postura: .8, alcance: .96 }, mat: 'ramo', d: 'Cresceu em volta da corrente enquanto ela aguentou o mar. Corta depressa, como quem tem pouco tempo.' },
   cutelo: { c: 'armas', n: 'Cutelo do Capitão', r: 1, m: 'cutelo', L: .86, at: { dano: 1.26, ritmo: .88, postura: 1.35, alcance: 1 }, mat: 'rebite', d: 'A última ordem gravada no cabo é "não soltar". Ele não soltou. Você teve que pedir com jeito.' },

@@ -89,12 +89,12 @@ function texRuido() {
 const U = {
   uTime: { value: 0 }, uSun: { value: new V3(0, 1, 0) }, uFogC: { value: new C3(.5, .6, .7) }, uFogS: { value: new C3(1, .8, .5) }, uFogD: { value: .001 },
   uCloud: { value: .8 }, uAlto: { value: new C3(.02, .12, .16) }, uWind: { value: 1 }, uWet: { value: 0 }, uPl: { value: new V3() }, uNoise: { value: texRuido() }, uRim: { value: new C3(.4, .4, .5) },
-  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null }, uLuz: { value: null }, uLamp: { value: 0 }, uTrim: { value: null }, uCena: { value: null }, uProfT: { value: null }, uTela: { value: new THREE.Vector2(1, 1) }, uRefr: { value: 0 },
+  uH: { value: null }, uCol: { value: null }, uNrm: { value: null }, uMask: { value: null }, uLuz: { value: null }, uChao: { value: null }, uMapaC: { value: null }, uLamp: { value: 0 }, uTrim: { value: null }, uCena: { value: null }, uProfT: { value: null }, uTela: { value: new THREE.Vector2(1, 1) }, uRefr: { value: 0 },
 };
 const DEF = `uniform float uTime,uFogD,uCloud,uWind,uWet;uniform vec3 uSun,uFogC,uFogS,uPl,uRim,uAlto;uniform sampler2D uNoise;varying vec3 vW;`;
-const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.055+vW.y*.02;
-float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).r,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).r;vec3 ca=pow(max(vec3(0.),1.-abs(k1-k2+vec3(-.014,0.,.014))*7.),vec3(4.));
-gl_FragColor.rgb*=1.+(ca*1.25-.18)*uCloud*exp(-d*.006);
+const FOG = `{vec3 rd=vW-cameraPosition;float d=length(rd);rd/=max(d,.001);vec2 cu=vW.xz*.034+vW.y*.013;
+vec4 kz=texture2D(uNoise,vW.xz*.017+uTime*.003);cu+=(kz.gr-.5)*.16;float k1=texture2D(uNoise,cu+uTime*vec2(.011,.007)).g,k2=texture2D(uNoise,cu*1.17-uTime*vec2(.009,.012)+.5).g;vec3 ca=pow(max(vec3(0.),1.-abs(k1-k2+vec3(-.008,0.,.008))*5.5),vec3(5.));
+gl_FragColor.rgb*=1.+(ca*.6*smoothstep(.36,.66,kz.r)-.06)*uCloud*exp(-d*.028);
 float f=1.-exp(-pow(d*uFogD,1.25));vec3 fc=mix(uFogC,uFogS,pow(max(dot(rd,uSun),0.),5.)*.8);fc=mix(fc,uAlto,smoothstep(.02,.45,rd.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,f);}`;
 const WPOS = `{vec4 wp=vec4(transformed,1.);
 #ifdef USE_INSTANCING
@@ -122,7 +122,7 @@ function remenda(m, o = {}) {
     v = v.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=color.rgb;\n' + (o.faixa ? 'vFx=color.a*255.;' : '') + '\n#endif');
     v = v.replace('#include <project_vertex>', WPOS + '\n#include <project_vertex>');
     s.vertexShader = v;
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DEF + (o.fdef || ''));
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\n#define QT ' + qi + '\n' + DEF + (o.fdef || ''));
     if (o.cor) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.cor);
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
     if (o.metal) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + o.metal);
@@ -169,7 +169,7 @@ function matTex(n, folha = false, extra = {}, chave = '') {
     nmap: 'vec2 nxy=texture2D(normalMap,vNormalMapUv).xy*2.-1.;vec3 mapN=vec3(nxy*1.15,sqrt(max(.06,1.-dot(nxy,nxy))));' + (folha ? 'normal=normalize(vNormal);mat3 tbf=getTangentFrame(-vViewPosition,normal,vNormalMapUv);normal=normalize(tbf*mapN);' : 'normal=normalize(tbn*mapN);'),
     ao: 'float oT=texture2D(roughnessMap,vRoughnessMapUv).r;reflectedLight.indirectDiffuse*=oT;reflectedLight.indirectSpecular*=oT*oT;reflectedLight.directDiffuse*=.7+.3*oT;' + (folha ? 'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.4;{vec3 dF=reflectedLight.directDiffuse;float mF=max(dF.r,max(dF.g,dF.b));reflectedLight.directDiffuse=dF/(1.+mF*1.6);}' : ''), rim: folha ? 0 : .3, ...(folha ? { vento: .0011, folha: 1, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*(smoothstep(.05,.9,texture2D(normalMap,vNormalMapUv).b)*5.+pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.10);' } : {}), ...extra });
 }
-const mFolhaDe = tex => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento: .0009, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
+const mFolhaDe = (tex, vento = .0009) => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
 
 const MOD = {}; // nome -> {partes:[{nome,pai,pivo,geo,folha}], col}
 async function leModelos(json, b64) { // geometria comprimida (gzip) dentro da própria página
@@ -208,6 +208,13 @@ function pose(h, alvo, k) { // alvo: {junta:[x,y,z]}
 
 // texturas de folha (desenhadas aqui)
 function texFolha(tipo) {
+  if (tipo > 4) { // 5: uma folha de alga com borda ondulada; 6: a planta inteira, para ver de longe
+    const W = 128, A = tipo === 5 ? 256 : 1024, c = document.createElement('canvas'); c.width = W; c.height = A; const x = c.getContext('2d'), r = rng(tipo * 17); x.lineJoin = x.lineCap = 'round';
+    const folha = (px, py, a, l, w, t) => { const n = 18, E = [], D = [], f1 = r() * 6, f2 = r() * 6; for (let i = 0; i <= n; i++) { const u = i / n, k = w * Math.pow(Math.sin(Math.PI * Math.min(1, u * .93 + .055)), .62) * (.86 + .14 * Math.sin(u * 23 + f1)), q = w * Math.pow(Math.sin(Math.PI * Math.min(1, u * .93 + .055)), .62) * (.86 + .14 * Math.sin(u * 21 + f2)); E.push([u * l, -k]); D.unshift([u * l, q]); } x.save(); x.translate(px, py); x.rotate(a); const g = x.createLinearGradient(0, -w, 0, w); g.addColorStop(0, `rgb(${t},${t},${t})`); g.addColorStop(.46, `rgb(${t * .72 | 0},${t * .74 | 0},${t * .7 | 0})`); g.addColorStop(.5, `rgb(${t * .5 | 0},${t * .5 | 0},${t * .46 | 0})`); g.addColorStop(.54, `rgb(${t * .8 | 0},${t * .8 | 0},${t * .76 | 0})`); g.addColorStop(1, `rgb(${Math.min(255, t * 1.1) | 0},${Math.min(255, t * 1.1) | 0},${t})`); x.fillStyle = g; x.beginPath(); [...E, ...D].forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.fill(); if (w > 14) { x.strokeStyle = `rgba(20,24,16,.28)`; x.lineWidth = 1.6; for (let i = 1; i < 15; i++) for (const s of [-1, 1]) { const u = i / 15 * l; x.beginPath(); x.moveTo(u, 0); x.quadraticCurveTo(u + 7, s * w * .5, u + 15, s * w * .92); x.stroke(); } x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(l * (.35 + r() * .55), (r() < .5 ? -1 : 1) * w * (.5 + r() * .5), 3 + r() * 6, 2 + r() * 4, r() * 3, 0, TAU); x.fill(); } x.globalCompositeOperation = 'source-over'; } x.restore(); };
+    if (tipo === 5) { folha(64, 250, -Math.PI / 2, 246, 52, 205); x.fillStyle = '#b9b78e'; x.beginPath(); x.ellipse(64, 238, 11, 15, 0, 0, TAU); x.fill(); }
+    else for (let k = 0; k < 5; k++) { const h = A * [.97, .76, .88, .54, .66][k], x0 = 64 + (k - 2) * 5, f = r() * 6, X = t => x0 + (k - 2) * 7 * t + Math.sin(t * 5 + f) * 13 * t; x.strokeStyle = '#7c7c62'; x.lineWidth = 2.4; x.beginPath(); for (let i = 0; i <= 20; i++) x[i ? 'lineTo' : 'moveTo'](X(i / 20), A - h * i / 20); x.stroke(); const n = Math.round(h / 52); for (let i = 0; i < n; i++) { const t = .07 + .93 * (i + .5) / n, s = i % 2 ? 1 : -1; folha(X(t), A - h * t, (s > 0 ? 0 : Math.PI) - s * (.55 - r() * .8), (30 + 26 * Math.sin(Math.min(1, t * 1.15) * Math.PI)) * (.7 + r() * .5), 6.5 + r() * 3, 150 + r() * 95 | 0); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
   const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(tipo * 31 + 3);
   const folha = (px, py, a, l, w, t) => { x.save(); x.translate(px, py); x.rotate(a); const g = x.createLinearGradient(0, 0, l, 0); g.addColorStop(0, `rgb(${t - 50},${t - 50},${t - 50})`); g.addColorStop(1, `rgb(${t},${t},${t})`); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l * .45, -w, l, 0); x.quadraticCurveTo(l * .45, w, 0, 0); x.fill(); x.strokeStyle = `rgba(255,255,255,.25)`; x.beginPath(); x.moveTo(0, 0); x.lineTo(l * .9, 0); x.stroke(); x.restore(); };
   if (tipo === 0) for (let i = 0; i < 46; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 44; folha(64 + Math.cos(a) * d, 64 + Math.sin(a) * d, a + (r() - .5) * 2, 15 + r() * 10, 5 + r() * 4, 175 + r() * 80 | 0); }
