@@ -43,3 +43,23 @@ O jogador viu pernas tortas e abertas e corpo travado. Estava certo: a conferên
 - Cabeça e ombros entram na curva antes do quadril.
 - Parada: o peso troca de perna a cada 3 a 6 segundos e o corpo responde.
 - Defesa em postura de luta, sem tapar o rosto.
+
+## Versão 1.3: corrida refeita
+
+Medido com `ferramentas/medir-corrida.py` (antes → agora).
+
+| | Corrida | Corrida máxima |
+|---|---|---|
+| Inclinação do corpo a partir do tornozelo | 1,5° → 9,5° | 0° → 16° |
+| Inclinação do tronco | 5° → 10° | 12° → 18° |
+| Cotovelo, braço à frente | 90° → 75° | 81° → 72° |
+| Cotovelo, braço atrás | 123° → 103° | 115° → 103° |
+| Tempo com os dois pés no ar | 39% → 46% | 56% → 59% |
+
+- Arrancada inclina até 16°; freada do disparo joga o corpo 16° para trás; curva fechada inclina até 18° para dentro.
+- Subida aumenta a inclinação, descida reduz. A cabeça compensa e fica no prumo.
+- Parar da corrida normal agora tem passo de freio, com pouca poeira e sem som de derrapada.
+- Correr com a espada: braço direito para trás com a lâmina baixa, braço esquerdo livre.
+- Parada: joelhos deixaram de ficar dobrados o tempo todo.
+- Não existe escudo no jogo, então não há variação com escudo.
+- Resposta do controle igual à anterior.
