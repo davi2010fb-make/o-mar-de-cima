@@ -23,15 +23,32 @@ function ridge(x, y, o = 5) { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i
 
 // ----- qualidade -----
 const ehToque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window && navigator.maxTouchPoints > 1;
-const Q = [
-  { nome: 'Leve', pr: .8, grama: 7000, raioG: 26, sombra: 1024, raioS: 28, arv: 75, longe: 480, ms: 0, bloom: false, raios: false, refl: 0, msaa: 0, pen: [4, 5], pra: 0, det: .7, prof: false },
-  { nome: 'Média', pr: 1.15, grama: 15000, raioG: 34, sombra: 1024, raioS: 36, arv: 105, longe: 720, bloom: true, raios: true, refl: .3, msaa: 2, pen: [5, 8], pra: 1, det: 1, prof: true, ao: 6, niv: 4 },
-  { nome: 'Alta', pr: 1.5, grama: 34000, raioG: 46, sombra: 2048, raioS: 52, arv: 150, longe: 1000, bloom: true, raios: true, refl: .5, msaa: 4, pen: [8, 16], pra: 2, det: 1.5, prof: true, ao: 12, vol: true, niv: 5 },
-];
+// Cada opção gráfica tem níveis; um perfil é só uma escolha pronta de níveis.
+const NIV = {
+  sombra: { n: ['Desligadas', 'Baixas', 'Médias', 'Altas', 'Máximas'], v: [{ somOn: 0, sombra: 512, raioS: 28, pen: [4, 5] }, { somOn: 1, sombra: 1024, raioS: 28, pen: [4, 5] }, { somOn: 1, sombra: 1024, raioS: 36, pen: [5, 8] }, { somOn: 1, sombra: 2048, raioS: 52, pen: [8, 16] }, { somOn: 1, sombra: 4096, raioS: 64, pen: [8, 16] }] },
+  veg: { n: ['Pouca', 'Normal', 'Densa', 'Cheia'], v: [{ grama: 7000, raioG: 26, arv: 75 }, { grama: 15000, raioG: 34, arv: 105 }, { grama: 34000, raioG: 46, arv: 150 }, { grama: 52000, raioG: 56, arv: 200 }] },
+  dist: { n: ['Curta', 'Média', 'Longa', 'Máxima'], v: [{ longe: 480, det: .7 }, { longe: 720, det: 1 }, { longe: 1000, det: 1.5 }, { longe: 1500, det: 2.2 }] },
+  agua: { n: ['Sem reflexo', 'Leve', 'Nítido', 'Completo'], v: [{ refl: 0 }, { refl: .3 }, { refl: .5 }, { refl: .75 }] },
+  vol: { n: ['Desligada', 'Raios de sol', 'Completa'], v: [{ raios: false, vol: false }, { raios: true, vol: false }, { raios: true, vol: true }] },
+  prof: { n: ['Desligado', 'Normal', 'Alto'], v: [{ prof: false, ao: 6 }, { prof: true, ao: 6 }, { prof: true, ao: 12 }] },
+  aa: { n: ['Desligado', '2×', '4×'], v: [{ msaa: 0 }, { msaa: 2 }, { msaa: 4 }] },
+  bloom: { n: ['Desligado', 'Leve', 'Completo'], v: [{ bloom: false, niv: 4 }, { bloom: true, niv: 4 }, { bloom: true, niv: 5 }] },
+  part: { n: ['Poucas', 'Normais'], v: [{ part: .4 }, { part: 1 }] },
+  fis: { n: ['Só perto', 'Completa'], v: [{ fis: 22 }, { fis: 46 }] },
+  luz: { n: ['Só o céu', 'Um lampião', 'Dois lampiões'], v: [{ pra: 0 }, { pra: 1 }, { pra: 2 }] },
+  dof: { n: ['Não', 'Sim'], v: [{ dof: false }, { dof: true }] }
+};
+const PERFIS = { // Baixo, Médio, Alto, Ultra
+  sombra: [1, 2, 3, 4], veg: [0, 1, 2, 3], dist: [0, 1, 2, 3], agua: [0, 1, 2, 3], vol: [0, 1, 2, 2], prof: [0, 1, 2, 2], aa: [0, 1, 2, 2], bloom: [0, 1, 2, 2], part: [0, 1, 1, 1], fis: [0, 1, 1, 1], luz: [0, 1, 2, 2], dof: [0, 1, 1, 1]
+};
+const Q = [['Baixo', .8], ['Médio', 1.15], ['Alto', 1.5], ['Ultra', 2]].map(([nome, pr], k) => Object.assign({ nome, pr }, ...Object.keys(NIV).map(o => NIV[o].v[PERFIS[o][k]])));
+const GX0 = { perfil: 'auto', c: {}, resol: 0, esc: 1, fps: 0, din: true, fov: 60, brilho: 1, neb: 1, tex: 0, bat: false, cont: false }, GX = { ...GX0 };
+try { Object.assign(GX, JSON.parse(localStorage.getItem('mar-gfx') || '{}')); if (localStorage.getItem('mar-gfx-prova')) { Object.assign(GX, GX0, JSON.parse(localStorage.getItem('mar-gfx-prova'))); localStorage.removeItem('mar-gfx-prova'); localStorage.setItem('mar-gfx', JSON.stringify(GX)); } } catch (e) { }
 let qi = ehToque ? 1 : 2;
-try { const s = localStorage.getItem('mar-q'); if (s !== null) qi = clamp(+s | 0, 0, 2); } catch (e) { }
-if (PARAM_Q !== null) qi = PARAM_Q;
-let q = Q[qi];
+try { const s = localStorage.getItem('mar-q'); if (s !== null) qi = clamp(+s | 0, 0, 3); } catch (e) { }
+if (PARAM_Q !== null) { qi = PARAM_Q; Object.assign(GX, GX0); }
+const montaQ = () => { const o = { ...Q[qi] }; if (GX.perfil === 'custom') for (const k in GX.c) if (NIV[k]?.v[GX.c[k]]) Object.assign(o, NIV[k].v[GX.c[k]]); if (GX.bat) Object.assign(o, { part: Math.min(o.part, .4), raios: false, vol: false, refl: Math.min(o.refl, .3), msaa: Math.min(o.msaa, 2) }); return o; };
+let q = montaQ();
 const semMov = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ----- renderizador -----
@@ -45,7 +62,7 @@ const luaSol = new THREE.DirectionalLight(0xffffff, 3); scene.add(luaSol, luaSol
 const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x8a6a45, 1.1); scene.add(hemi);
 luaSol.castShadow = true;
 function ajustaSombra() {
-  const s = luaSol.shadow; s.mapSize.set(q.sombra, q.sombra); const r = q.raioS;
+  luaSol.castShadow = !!q.somOn; const s = luaSol.shadow; s.mapSize.set(q.sombra, q.sombra); const r = q.raioS;
   Object.assign(s.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 260 }); s.camera.updateProjectionMatrix();
   s.bias = -.0006; s.normalBias = .05; if (s.map) { s.map.dispose(); s.map = null; }
 }
@@ -141,7 +158,7 @@ const mSolido = matModelo();
 const TX = {}, matsTex = {};
 async function leTexturas(prog) {
   const L = [...document.querySelectorAll('script[data-tx]')]; let k = 0;
-  await Promise.all(L.map(async e => { const n = e.dataset.tx, s = atob(e.textContent.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); e.remove(); const cel = qi === 0 || ehToque && qi === 1, lado = n.endsWith('_o') ? (cel ? 512 : 1024) : (cel ? 1024 : 2048); const bm = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: lado, resizeHeight: lado, resizeQuality: 'high' }); const t = new THREE.Texture(bm); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.anisotropy = qi === 2 ? 8 : 4; t.generateMipmaps = true; if (n.endsWith('_c')) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; TX[n] = t; prog?.(.02 + .06 * ++k / L.length, 'Pintando as texturas'); }));
+  await Promise.all(L.map(async e => { const n = e.dataset.tx, s = atob(e.textContent.trim()), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); e.remove(); const cel = GX.tex ? GX.tex === 1 : qi === 0 || ehToque && qi === 1, lado = n.endsWith('_o') ? (cel ? 512 : 1024) : (cel ? 1024 : 2048); const bm = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: lado, resizeHeight: lado, resizeQuality: 'high' }); const t = new THREE.Texture(bm); t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.anisotropy = qi === 2 ? 8 : 4; t.generateMipmaps = true; if (n.endsWith('_c')) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; TX[n] = t; prog?.(.02 + .06 * ++k / L.length, 'Pintando as texturas'); }));
 }
 function matTex(n, folha = false, extra = {}, chave = '') {
   const id = n + (folha ? 'f' : '') + chave; if (matsTex[id]) return matsTex[id]; const alfa = n === 'cena', nm = TX[n + '_n'], or = TX[n + '_o'];
