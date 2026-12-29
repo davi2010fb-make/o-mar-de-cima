@@ -204,6 +204,13 @@ def itens_():
     m=Modelo('coracao_m',.12,.45); m.funde([m.eli((.09,.12,.08),(.02,.0,0),'#2fb8a8',(.15,0,.2,.1),sub=3),m.eli((.07,.09,.07),(-.05,.05,.01),'#2fb8a8',(.15,0,.2,.1),sub=3)],.016,420,1); [m.tubo([(x,.08,0),(x*1.6,.15,.01),(x*1.4,.2,.0)],[.026,.022,.018],'#8f3a44',(.3,0,.05,.2),8) for x in(-.05,.03)]; [m.tubo([(-.08,.02,.05),(0,-.02,.09),(.08,-.06,.04)],.008,'#ffcf4a',GLOW(.8),5)]; exporta(m)
     m=Modelo('carta',.1,.3); m.box((.2,.004,.14),(0,.0,0),'#e8dcc0',PANO,bev=0); m.box((.19,.004,.13),(.01,.008,.01),'#efe6cf',PANO,rot=(0,8,0),bev=0); m.torno([(0,.012),(.022,.01),(.024,0)],'#a5352a',(.3,0,0,.1),pos=(.02,.01,.02),seg=12); exporta(m)
     m=Modelo('ombro_sino',.2,.5); m.funde([m.eli((.1,.05,.1),(0,.03,0),'#24453f',(.35,0,0,.5),(0,0,-20),sub=3),m.eli((.085,.04,.085),(.04,-.01,0),'#2f5a50',(.35,0,0,.5),(0,0,-30),sub=3)],.012,420,1); m.torno([(0,0),(.018,-.01),(.03,-.05),(.04,-.06)],OURO,BRONZE,pos=(.1,-.02,.03),seg=12); m.poli([(-.09,0),(-.04,.09),(.03,.1),(.09,0)],.012,'#a8752f',(.4,0,.05,.2),pos=(0,.05,0),rot=(0,90,0)); exporta(m)
+def gota():
+    for n in('aro_guia','gota_guia'): # aro de latao que Lia forjou; com a gota presa, desenha o chao em volta
+        m=Modelo(n,.12,.45); m.torno([(.1,-.018),(.122,-.012),(.128,0),(.122,.012),(.1,.018),(.094,0)],OURO,BRONZE,rot=(90,0,0),seg=36,fecha=False); m.torno([(.02,-.012),(.03,0),(.02,.012)],OURO,BRONZE,pos=(0,.152,0),rot=(90,0,0),seg=16,fecha=False)
+        for i in range(12): a=i/12*TAU; m.box((.007,.02 if i%3 else .034,.012),(math.sin(a)*.112,math.cos(a)*.112,.016),'#5b3a1e' if i%3 else '#49d9cf',BRONZE if i%3 else GLOW(.4),rot=(0,0,-math.degrees(a)),bev=0)
+        for a in(.6,2.7,4.8): m.tubo([(math.sin(a)*.1,math.cos(a)*.1,0),(math.sin(a+.25)*.08,math.cos(a+.25)*.08,.012),(math.sin(a+.3)*.064,math.cos(a+.3)*.064,.006)],[.007,.006,.004],LAT,AZ,6)
+        if n=='gota_guia': m.torno([(0,-.066),(.02,-.063),(.04,-.053),(.054,-.037),(.062,-.016),(.062,.004),(.054,.022),(.042,.038),(.027,.053),(.014,.067),(0,.084)],'#12707f',(.08,0,.07,0),seg=32); m.eli((.02,.026,.01),(-.022,.004,.052),'#dcf5f0',GLOW(.5)); m.tubo([(-.04,-.03,.045),(-.01,-.022,.06),(.02,-.034,.056),(.045,-.024,.04)],.004,'#dcf5f0',GLOW(.6),5)
+        exporta(m)
 def gentes():
     P0=gente
     for n,pele,cab,t,c2,b in(('zefa','#5e3a28','#2a2220','#7d3d2f','#3f4a3c',.2),('tome','#8a5b40','#8d8a84','#3a4a5e','#4a3a2c',0)):
@@ -215,6 +222,6 @@ def gentes():
             a=[m.eli((.082,.05,.09),(0,1.70,-.026),cab,PANO,sub=3)]+[m.eli(R.uniform(.014,.024),(s*.07,1.66+R.uniform(-.05,.03),R.uniform(-.08,.01)),cab,PANO,sub=1) for s in(-1,1) for _ in range(10)]; m.fx('cabeca',m.funde(a,.0095,900,1,ang=55)); b2=[m.eli((.05,.034,.03),(0,1.555,.072),cab,PANO),m.eli((.04,.012,.014),(0,1.592,.1),cab,PANO)]; m.fx('cabeca',m.funde(b2,.009,380,1)); m.fx('cabeca',m.torno([(0,1.8),(.06,1.795),(.09,1.76),(.097,1.715),(.092,1.70)],'#5b2f2a',PANO,seg=22,pos=(0,0,-.012)))
             m.fx(('quadril','coE','coD','tronco','barriga'),m.torno([(.17,1.38),(.158,1.2),(.168,1.05),(.2,.85),(.225,.6)],'#2f3d4d',PANO,seg=30,ell=.8,ond=.04,esp=.012)); m.fx(('tronco','pescoco'),m.torno([(.075,1.43),(.1,1.445),(.09,1.49)],'#a5452f',PANO,seg=20,esp=.014)); m.fx('quadril',m.torno([(.17,1.04),(.178,1.055),(.17,1.075)],'#33231a',COURO,seg=24,ell=.82)); m.fx('tronco',m.torno([(0,0),(.012,-.01),(.022,-.05),(.028,-.055)],OURO,BRONZE,pos=(.07,1.3,.125),seg=12))
         P0.ajusta(m); exporta(m)
-def tudo(): nau(); pecas(); lugares_(); criaturas(); itens_(); gentes()
+def tudo(): nau(); pecas(); lugares_(); criaturas(); itens_(); gentes(); gota()
 if __name__=='__main__':
     import sys

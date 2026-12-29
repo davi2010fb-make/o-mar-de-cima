@@ -1,3 +1,10 @@
+## Versão 2.3: Gota-Guia
+
+- Missão nova no começo do jogo, com Lia, na Vila da Quilha.
+- O prêmio é a Gota-Guia, um item que fica para sempre e liga o minimapa.
+- O minimapa também funciona dentro da masmorra e das casas.
+- Quem já usava o minimapa em um save antigo continua com ele.
+
 ## Versão 2.2: A Vigília
 
 A primeira região com conteúdo novo: o Cemitério de Navios.

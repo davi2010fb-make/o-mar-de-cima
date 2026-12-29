@@ -12,6 +12,12 @@ Plano completo e mapa por região: [docs/conteudo/plano.md](docs/conteudo/plano.
 - **Mapa**: posto com Tomé, acampamento largado, jangada, 5 boias-sino, 4 mastros de referência, 4 grupos de inimigos.
 - **Diário**: cada passo se confere pelo estado do jogo, então fazer fora de ordem não trava a missão.
 
+## Pronto (versão 2.3): Gota-Guia, o minimapa como item
+- Missão **A gota que lembra**, na Vila da Quilha, logo depois de falar com Baltazar: Lia, aro embaixo da ilha suspensa, gota no mar de cima, volta para Lia.
+- Prêmio permanente **Gota-Guia**: liga o minimapa, aparece no cinto da Iúna e nos itens-chave. Sem ela só existe a bússola.
+- O minimapa agora funciona também dentro dos interiores e mostra só as salas já visitadas.
+- Saves antigos que já usavam o minimapa recebem o item sozinhos.
+
 ## Próximo passo
 Floresta de Coral, no mesmo padrão e com ideias próprias: masmorra **O Pulmão** (vento e respiração), chefe, 2 interiores, missões e 3 inimigos.
 
