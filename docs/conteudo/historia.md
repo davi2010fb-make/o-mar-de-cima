@@ -116,6 +116,8 @@ Regra: antes do Trono, nenhum texto de lugar, missão ou item diz que quem segur
 | Abertura, embaixo | A queda para a um palmo do chão; agora a canção vem de cima; "Eu conheço essa música" | Alguém a segurou, e ela conhece quem |
 | Praia | Corda desamarrada, não arrebentada | Caíque foi porque quis |
 | Trilha | Caixote dele, velho; quinze riscos e quatro com dia; sapatinho com fivela polida | Ele já vinha aqui; o mar está descendo; uma criança se perdeu |
+| Trilha | Arca que cai do mar com um relógio parado às seis e dez | A hora importa para alguém daqui |
+| Segredo no alto do fio azul | Cadeira de cabeça para baixo e um gorro de criança pela metade | Alguém esperava uma criança, do lado de lá |
 | Baltazar, 1ª conversa | Sabe o nome dela; diz que a voz é vento | Ele esconde alguma coisa |
 | Lia, Gota-Guia | "Faz três anos" | Caíque mentiu |
 | Caíque | "A música de dormir da mãe" | De quem é a voz, talvez |
