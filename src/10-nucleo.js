@@ -182,10 +182,17 @@ function matTex(n, folha = false, extra = {}, chave = '') {
 const mFolhaDe = (tex, vento = .0009) => remenda(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .75, metalness: 0 }), { vento, folha: 1, cor: 'diffuseColor.a*=1.+min(3.,length(vW-cameraPosition)*.011);', fnorm: NAO_VIRA, rim: .5, emis: 'totalEmissiveRadiance+=diffuseColor.rgb*pow(max(dot(normalize(vW-cameraPosition),uSun),0.),4.)*uRim*.9;' });
 
 const MOD = {}; // nome -> {partes:[{nome,pai,pivo,geo,folha}], col}
+// desfaz o arranjo que montar.mjs faz antes do gzip: bytes separados e diferença para o vértice anterior
+function desfaz(u8, o, n, c, t, tmp) {
+  const N = n * c; if (t === 2) { const v = new Uint16Array(u8.buffer, o, N), e = tmp.subarray(0, N * 2); e.set(u8.subarray(o, o + N * 2)); for (let k = 0, p = 0; k < c; k++, p += n) { let a = 0; for (let i = 0, j = k; i < n; i++, j += c) { const z = e[p] | e[p + n] << 8; a = a + (z & 1 ? ~(z >> 1) : z >> 1) & 65535; v[j] = a; p++; } } }
+  else { const e = tmp.subarray(0, N); e.set(u8.subarray(o, o + N)); for (let k = 0, p = 0; k < c; k++) { let a = 0; for (let i = 0, j = o + k; i < n; i++, j += c) { a = a + e[p++] & 255; u8[j] = a; } } } return o + n * c * t;
+}
 async function leModelos(json, b64) { // geometria comprimida (gzip) dentro da própria página
   const buf = await new Response(new Blob([deB64(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const u8 = new Uint8Array(buf); let mx = 0; for (const n in json) for (const p of json[n].p) mx = Math.max(mx, p.nv * 8, p.ni * 2); const tmp = new Uint8Array(mx);
   for (const nome in json) {
     await cedeVez(); const m = json[nome]; MOD[nome] = { col: m.col || [], os: m.os, partes: m.p.map(p => {
+      { let a = desfaz(u8, p.o, p.nv, 4, 2, tmp); for (let i = 0; i < 3 + (m.os ? 2 : 0); i++) a = desfaz(u8, a, p.nv, 4, 1, tmp); if (p.t) a = desfaz(u8, a, p.nv, 2, 2, tmp); desfaz(u8, a, p.ni, 1, 2, tmp); for (const l of p.l || []) if (l) desfaz(u8, l[0], l[1], 1, 2, tmp); }
       const g = new THREE.BufferGeometry(), nv = p.nv; let o = p.o;
       const qz = new Int16Array(buf, o, nv * 4), pos = new Float32Array(nv * 3); o += nv * 8;
       for (let i = 0; i < nv; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = qz[i * 4 + k] / 32767 * p.s;

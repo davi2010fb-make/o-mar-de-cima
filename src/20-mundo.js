@@ -55,8 +55,15 @@ const biomaEm = (x, z) => DENTRO ? DENTRO.def.bioma : BIO[idx(clamp(Math.round((
 const GLH = `uniform highp sampler2D uH;uniform sampler2D uCol,uNrm,uMask,uLuz;uniform float uLamp;`, LZ = 'reflectedLight.indirectDiffuse*=lz.a;reflectedLight.indirectSpecular*=lz.a*lz.a;reflectedLight.directDiffuse*=.55+.45*lz.a;';
 const AUV = `vec2 muv=((vW.xz+600.)/1.25+.5)/961.;`;
 // Colunas de água que sobe (material mCol, em 80-lugares): véu em fios, furos, borda que se desfaz em gotas e espuma no pé
-const CORR_V = `varying vec3 vC;varying vec2 vQ;varying float vF,vD;uniform float uTime;uniform sampler2D uNoise;void main(){vec3 p=position;float a=uv.x*6.2831853;vec2 d=vec2(cos(a),sin(a));
+const CORR_V = `varying vec3 vC;varying vec2 vQ;varying float vF,vD;uniform float uTime;uniform sampler2D uNoise;void main(){vec3 p=position;
+#ifdef USE_INSTANCING
+p.y*=instanceMatrix[1][1];
+#endif
+float a=uv.x*6.2831853;vec2 d=vec2(cos(a),sin(a));
 float r=.78+.3*(texture2D(uNoise,d*.13+vec2(0.,p.y*.006-uTime*.02)).g-.35)+.1*sin(p.y*.21-uTime*.9+a*2.)+pow(uv.y,6.)*2.2+pow(1.-uv.y,40.)*.3;p.xz*=r;vC=vec3(d*2.1,p.y);vQ=uv;
+#ifdef USE_INSTANCING
+p+=instanceMatrix[3].xyz;
+#endif
 vec4 v=modelViewMatrix*vec4(p,1.);vD=length(v.xyz);vF=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`,
 CORR_F = `varying vec3 vC;varying vec2 vQ;varying float vF,vD;uniform float uTime;uniform sampler2D uNoise;uniform vec3 uZen,uFogC;void main(){float a=vQ.x,y=vC.z,t=uTime;
 vec2 w=(texture2D(uNoise,vec2(a*1.,y*.013-t*.05)).ba-.5)*.16;
@@ -259,7 +266,7 @@ const ILB = Math.min(...ILHAS.map(o => o.y - o.b - 1)), ILT = Math.max(...ILHAS.
 const dentroIlha = (x, y, z) => { if (DENTRO || y < ILB || y > ILT) return null; for (const o of ILHAS) { const d = hyp(x - o.x, z - o.z); if (d < o.r && y < o.y && y > baseI(o, d)) return o; } return null; };
 const n3i = new V3();
 // ilhas vizinhas dividem um desenho; as de trás da câmera e as fora do mapa de sombra não são desenhadas. Vértices e índices continuam num buffer só
-const barbas = []; function porRegiao(g, faixas, mat, ehBarba) { const R = new Map(), src = g.index.array, ix = new src.constructor(src.length); faixas.forEach((f, i) => { const o = ILHAS[i], k = Math.floor((o.x + HS) / 300) + ',' + Math.floor((o.z + HS) / 300); (R.get(k) || R.set(k, []).get(k)).push([...f, o]); }); let p = 0; const ind = new THREE.BufferAttribute(ix, 1); for (const L of R.values()) { const h = new THREE.BufferGeometry(), a0 = p, bx = new THREE.Box3(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ind); for (const [a, b, o] of L) { ix.set(src.subarray(a, b), p); p += b - a; bx.expandByPoint(n3i.set(o.x - o.r * 1.25 - 1, o.y - o.b - 4, o.z - o.r * 1.25 - 1)); bx.expandByPoint(n3i.set(o.x + o.r * 1.25 + 1, o.y + 2, o.z + o.r * 1.25 + 1)); } h.setDrawRange(a0, p - a0); h.boundingBox = bx; h.boundingSphere = bx.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, mat); m.castShadow = !ehBarba; m.receiveShadow = true; scene.add(m); if (ehBarba) barbas.push(m); } }
+const barbas = []; function porRegiao(g, faixas, mat, ehBarba) { const R = new Map(), src = g.index.array, ix = new src.constructor(src.length); faixas.forEach((f, i) => { const o = ILHAS[i], cel = qi ? 300 : 601, k = Math.floor((o.x + HS) / cel) + ',' + Math.floor((o.z + HS) / cel); (R.get(k) || R.set(k, []).get(k)).push([...f, o]); }); let p = 0; const ind = new THREE.BufferAttribute(ix, 1); for (const L of R.values()) { const h = new THREE.BufferGeometry(), a0 = p, bx = new THREE.Box3(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(ind); for (const [a, b, o] of L) { ix.set(src.subarray(a, b), p); p += b - a; bx.expandByPoint(n3i.set(o.x - o.r * 1.25 - 1, o.y - o.b - 4, o.z - o.r * 1.25 - 1)); bx.expandByPoint(n3i.set(o.x + o.r * 1.25 + 1, o.y + 2, o.z + o.r * 1.25 + 1)); } h.setDrawRange(a0, p - a0); h.boundingBox = bx; h.boundingSphere = bx.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, mat); m.castShadow = !ehBarba; m.receiveShadow = true; scene.add(m); if (ehBarba) barbas.push(m); } }
 function criaIlhas() { // por cima, tapete de algas; na borda, rocha quebrada com barba de alga; por baixo, a mesma rocha dos paredões (o apoio dos pés não muda)
   const P0 = [], N0 = [], C0 = [], IX = [], fxR = [], fxB = [], an = 44, roc = new C3(0x8f8478), roc2 = new C3(0xa07468), top = new C3(0x8a8a68), top2 = new C3(0xa8846e), v = new V3(), rr = rng(505), K = { p: [], n: [], u: [], k: [], i: [] };
   const cartao = (x, y, z, ax, az, w, h, tile, l, c) => { const o = K.p.length / 3; for (const [t, k] of [[0, 1], [.5, 1.05], [1, .9]]) for (const s of [-1, 1]) { K.p.push(x + ax * w * s * k - az * l * t * t, y + h * t, z + az * w * s * k + ax * l * t * t); K.n.push(-az * .4, .85, ax * .4); K.u.push((s * .49 + .5 + tile) / 2, t * .98 + .01); K.k.push(c.r, c.g, c.b); } K.i.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4, o + 4, o + 3, o + 5); };
