@@ -1,3 +1,7 @@
+## Versão 2.6.1
+
+- Corrigida a passagem para o Bolso seco, a sala secreta do Pulmão, que estava fechada.
+
 ## Versão 2.6: Floresta de Coral
 
 - Masmorra nova, O Pulmão: um coral que respira, com vento, respiros e um chefe.

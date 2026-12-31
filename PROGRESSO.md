@@ -33,7 +33,7 @@ Trecho da abertura até a Gota-Guia, a vila e a primeira luta. Detalhes em `docs
 - Primeira conversa com Baltazar mais curta; chuva de baixo para ao sair da região; botões e dicas somem na conversa.
 - Conferidos: botão A pula cena, dica acima da barra do chefe, noite mais escura que o dia.
 
-## Pronto (versão 2.6): Rodada 3, Floresta de Coral
+## Pronto (versões 2.6 e 2.6.1): Rodada 3, Floresta de Coral
 Detalhes em [docs/conteudo/regiao-2-coral.md](docs/conteudo/regiao-2-coral.md).
 - **Masmorra O Pulmão**: 9 salas vivas que inspiram e expiram, respiros que sobem, vento que empurra, 5 pranchetas de Ciro, 1 atalho, 1 bolso secreto e o chefe **O Engasgo** em 3 fases.
 - **Interiores menores**: Ninho das Medusas (levar três filhotes à mãe sem lutar) e Estufa de Lia (canos e água).
