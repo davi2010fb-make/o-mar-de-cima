@@ -68,7 +68,7 @@ Sugestões:
 - Gravidade virada em 12 lugares (pórtico, oficina, banca, poço, altar, sob ilha e Teimosa): volta sempre ao chão.
 - Chuva de baixo com interior, viagem e recarga; salvar dentro da Vigília e recarregar; novo jogo depois do final: certos.
 - Duas rodadas de cerca de 30 min simulados ao acaso: zero erro, zero NaN, listas estáveis. A maior parte foi no ar e no mar, com só 10 danos na segunda; valem para estabilidade, não para combate.
-- Casco, Capitão, Gêmeos, Maré, os dois avisos de final e a Moreia: completos. A Moreia foi por roteiro; os outros, por robô que esquiva com precisão de quadro, então os tempos não medem dificuldade.
+- Casco, Capitão, Gêmeos, Maré e Moreia: completos. O final "solta" foi visto inteiro; o "segura" só pela regressão. A Moreia foi por roteiro; os outros, por robô que esquiva com precisão de quadro, então os tempos não medem dificuldade.
 - `regressao.sh`: sem erros.
 - Toque real a 844x390: analógico, correr, dois dedos e os botões Golpe, Pular, Esquiva, Avesso, Defesa, Virar e Curar.
 - Menus nas quatro resoluções: nenhum botão cortado na largura.
