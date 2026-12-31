@@ -1,3 +1,10 @@
+## Versão 2.7: Espelho de Sal
+
+- Masmorra nova, A Salina do Avesso: atravesse espelhos e mude o reflexo para mudar o chão.
+- Chefe novo, O Carrega-Cidade.
+- Casa da Fotógrafa e Observatório, dois lugares menores para entrar.
+- Quatro missões, três inimigos e nove itens, entre eles uma foto que leva você de volta.
+
 ## Versão 2.6.1
 
 - Corrigida a passagem para o Bolso seco, a sala secreta do Pulmão, que estava fechada.

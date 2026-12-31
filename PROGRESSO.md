@@ -41,15 +41,22 @@ Detalhes em [docs/conteudo/regiao-2-coral.md](docs/conteudo/regiao-2-coral.md).
 - **Inimigos**: bufo, ouriço e falsa-pérola. **Itens**: 11, com o Véu de Água-Viva para planar.
 - Paredes orgânicas no motor de interiores, sem custo maior que o da vila.
 
+## Pronto (versão 2.7): Rodada 3, Espelho de Sal
+Detalhes em [docs/conteudo/regiao-3-sal.md](docs/conteudo/regiao-3-sal.md).
+- **Masmorra A Salina do Avesso**: 7 salas de duas faces. Virar a gravidade em cima de um espelho leva ao reflexo, e o que muda lá muda em cima. Chefe **O Carrega-Cidade** em 3 fases.
+- **Interiores menores**: Casa da Fotógrafa e Observatório.
+- **Missões**: 1 principal (O que a lembrança muda, com escolha) e 3 secundárias.
+- **Inimigos**: garça de vidro, estalo e boneco de sal. **Itens**: 9.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
-- O Coração, sala do chefe, é grande e pouco variada nas paredes.
-- As três missões secundárias novas são curtas.
+- O Coração (Pulmão) e A Lâmina (Salina) são salas grandes e pouco variadas nas paredes.
+- Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 
 ## Próximo passo
-**Rodada 3, continuação**: Espelho de Sal com A Salina do Avesso, em que mexer no reflexo muda o chão. Depois Prado das Quilhas e o que falta nos Navios. Por fim, Rodada 4.
+**Rodada 3, continuação**: Prado das Quilhas com As Raízes (peso, correntes e contrapesos). Depois o que falta nos Navios. Por fim, Rodada 4.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

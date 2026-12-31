@@ -15,7 +15,7 @@ A mãe de Iúna mandou o mar subir e o segura com três correntes; a quarta é e
 |---|---|---|---|---|
 | **Cemitério de Navios** (modelo) | **A Vigília**, navio de quilha para cima: o sino faz a água presa subir ou descer | **Moreia-Sineira** | Farol Deitado (luz e espelhos), Casa de Zefa (som) | O que se faz com quem não voltou |
 | Floresta de Coral | **O Pulmão**, coral oco que respira: corredores abrem e fecham no ritmo, vento empurra velas | **O Engasgo** (feito na 2.6) | Ninho das medusas, estufa de Lia, casa engolida pelo coral | O que cresce em volta da perda |
-| Espelho de Sal | **A Salina do Avesso**, cidade refletida: o que muda no reflexo muda no chão | a definir na etapa | Poço de sal, observatório, casa da fotógrafa | O que a lembrança muda |
+| Espelho de Sal | **A Salina do Avesso**, cidade refletida: o que muda no reflexo muda no chão | **O Carrega-Cidade** (feito na 2.7) | Poço de sal, observatório, casa da fotógrafa | O que a lembrança muda |
 | Prado das Quilhas | **As Raízes**, túneis sob a vila: peso, correntes de elos e contrapesos | a definir na etapa | Porão do farol, moinho, estábulo de cavalos-marinhos | Quem ficou e por quê |
 
 ## Ordem da história
