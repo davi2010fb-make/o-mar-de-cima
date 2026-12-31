@@ -2,7 +2,7 @@
 const CATS = { armas: 'Armas', roupas: 'Roupas', consumo: 'Provisões', materiais: 'Materiais', chave: 'Itens-chave', achados: 'Achados' }, CAT0 = Object.keys(CATS), RAR = ['Comum', 'Raro', 'Lendário'], PILHA = 10, VAGAS_B = 16;
 // at: multiplicadores que valem no jogo. dano, ritmo, postura, alcance | defesa (dano sofrido), passo, folego (gasto de ar), pressao, cura
 const ITENS = {
-  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Lia cortou esta lâmina da quilha do barco que caiu com você. Ainda cheira a breu quando esquenta.' },
+  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Caíque cortou esta lâmina da quilha velha do barco de vocês. Ainda cheira a breu quando esquenta.' },
   ferro: { c: 'armas', n: 'Ferro de Afogado', r: 0, m: 'ferro', L: 1.18, costas: 1, at: { dano: 1.4, ritmo: .78, postura: 1.65, alcance: 1.15 }, mat: 'rebite', d: 'Os Afogados arrastam estes ferros pelo fundo há quinze anos. O dono deste largou primeiro.' },
   coralina: { c: 'armas', n: 'Lâmina Coralina', r: 1, m: 'coralina', L: .86, at: { dano: .84, ritmo: 1.28, postura: .8, alcance: .96 }, mat: 'ramo', d: 'Cresceu em volta da corrente enquanto ela aguentou o mar. Corta depressa, como quem tem pouco tempo.' },
   cutelo: { c: 'armas', n: 'Cutelo do Capitão', r: 1, m: 'cutelo', L: .86, at: { dano: 1.26, ritmo: .88, postura: 1.35, alcance: 1 }, mat: 'rebite', d: 'A última ordem gravada no cabo é "não soltar". Ele não soltou. Você teve que pedir com jeito.' },
@@ -21,9 +21,9 @@ const ITENS = {
   caldo: { c: 'consumo', n: 'Caldo de Sal', r: 1, m: 'caldo', uso: 'Recupera vida aos poucos por 45 segundos.', faz: { ramo: 1, cristal: 2 }, d: 'Lia garante que cura até saudade. A parte da saudade ainda não foi provada.' },
   rebite: { c: 'materiais', n: 'Rebite de Escafandro', r: 0, m: 'rebite', de: 'Cai dos Afogados e dos capitães.', d: 'Segurava alguém do lado de dentro.' },
   lona: { c: 'materiais', n: 'Lona Encharcada', r: 0, m: 'lona', de: 'Cai dos Afogados e dos arpoadores.', d: 'Quinze anos fora da água e ainda pinga.' },
-  vidro: { c: 'materiais', n: 'Vidro de Visor', r: 0, m: 'vidro', de: 'Cai dos arpoadores e dos capitães.', d: 'Do lado de dentro, alguém riscou contas de dias. Param no nono.' },
+  vidro: { c: 'materiais', n: 'Vidro de Visor', r: 0, m: 'vidro', de: 'Cai dos arpoadores, dos capitães e das lapas.', d: 'Do lado de dentro, alguém riscou contas de dias. Param no nono.' },
   fel: { c: 'materiais', n: 'Fel de Baiacu', r: 0, m: 'fel', de: 'Cai dos baiacus, se eles não explodirem antes.', d: 'Roxo, espinhento e ofendido.' },
-  ramo: { c: 'materiais', n: 'Ramo de Coral', r: 0, m: 'ramo', de: 'Cai de quem ronda a Floresta de Coral.', d: 'Continua crescendo no bolso. Bem devagar.' },
+  ramo: { c: 'materiais', n: 'Ramo de Coral', r: 0, m: 'ramo', de: 'Cai de quem ronda a Floresta de Coral, das lapas e da chuva de baixo.', d: 'Continua crescendo no bolso. Bem devagar.' },
   cristal: { c: 'materiais', n: 'Cristal de Sal', r: 0, m: 'cristal', de: 'Cai de quem ronda o Espelho de Sal.', d: 'Segure contra a luz: dentro tem uma onda parada.' },
   manopla: { c: 'chave', n: 'Manopla do Arpão', r: 1, m: 'manopla', d: 'A corda brilha porque lembra do caminho. Prende em aros, baleias e inimigos.' },
   elo0: { c: 'chave', n: 'Elo do Coral', r: 1, m: 'elo_coral', d: 'Quente ao toque. Quando a corrente partiu, alguém lá em cima prendeu o choro.' },
@@ -48,7 +48,7 @@ function caiItem(e) {
   if (G.teste || G.titulo || e.t === 'mare' || e.t === 'moreia') return; const s = [], c = (id, p, q = 1) => { if (Math.random() < p) s.push([id, q]); }, b = biomaEm(e.pos.x, e.pos.z);
   if (e.t === 'afogado') { c('rebite', .45); c('lona', .3); } else if (e.t === 'arpoador') { c('vidro', .4); c('lona', .35); } else if (e.t === 'baiacu') c('fel', .6); else if (e.t === 'capitao') { c('rebite', 1, 3); c('vidro', 1, 2); } else if (e.t === 'casco') c('ramo', 1, 4); else if (e.t === 'craqueiro') { c('breu', .6); c('rebite', .3); } else if (e.t === 'lume') { c('vidro', .5); c('breu', .2); } else if (e.t === 'cordame') c('cabo', .8); if (e.t === 'arpoador') c('cabo', .2); if (e.t !== 'baiacu' && !e.c.chefe) { if (b === 1) c('ramo', .35); if (b === 3) c('cristal', .4); } for (const [id, q] of s) poeItem(id, q);
 }
-const DA_ANCORA = ['coralina', 'cutelo', 'espinho']; function premioAncora(i, mudo) { poeItem('elo' + i, 1, 1); if (poeItem(DA_ANCORA[i], 1, mudo) && !mudo) depois(4.6, () => UI.dica(`${ITENS[DA_ANCORA[i]].n} está na bolsa. ${I.fonte === 'toque' ? 'Abra a Pausa e o Inventário' : `Aperte ${tecla('bolsa')}`} para equipar.`)); }
+const DA_ANCORA = ['coralina', 'cutelo', 'espinho']; function premioAncora(i, mudo) { poeItem('elo' + i, 1, 1); if (poeItem(DA_ANCORA[i], 1, mudo) && !mudo) depois(4.6, () => UI.dica(`${ITENS[DA_ANCORA[i]].n} está na bolsa. ${I.fonte === 'teclado' ? `Aperte ${tecla('bolsa')}` : 'Abra a Pausa e o Inventário'} para equipar.`)); }
 // ----- baús: os três da vila e os escondidos pela ilha -----
 const BAUS_L = [[['folego', 2], ['lona', 2]], [['pressao', 1], ['rebite', 3]], [['bussola', 1]], [['recife', 1], ['ramo', 3]], [['ferro', 1], ['rebite', 4]], [['naufrago', 1], ['vidro', 2]], [['linho', 1], ['cristal', 3]], [['dente', 1], ['oleo', 1]], [['sino', 1], ['caldo', 1]]];
 const BAUS_P = [[-300, 128, 2.2], [196, 52, -1.3], [408, 118, 2.9], [-100, -276, .6], ['ilha', 3, 1.2], ['ilha', 9, -2]];
