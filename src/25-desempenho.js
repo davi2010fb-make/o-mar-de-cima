@@ -82,3 +82,23 @@ async function texChao(f0, f1) {
   const t = soltaDados(new THREE.DataArrayTexture(d, N, N, C.length)); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = [1, 2, 4, 8][qi]; t.needsUpdate = true; return t;
 }
 
+// ===== Qualidade automática =====
+// Primeira vez no aparelho: desenha a tela de título algumas vezes, espera a placa terminar de verdade e escolhe o perfil.
+// Depois disso só a escala da imagem se mexe, devagar; o perfil só cai, nunca fica trocando.
+const guardado = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+async function medeAparelho(forca) {
+  if (PARAM_Q !== null && !forca || GX.perfil !== 'auto' || !forca && guardado('mar-med') === '2') return; const px = new Uint8Array(4), g = renderer.getContext(), fim = () => { renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); };
+  const mede = async () => { const L = []; for (let i = 0; i < 9; i++) { const t = performance.now(); passoJogo(.016); renderTudo(); fim(); if (i > 2) L.push(performance.now() - t); await new Promise(r => setTimeout(r)); if (i > 3 && L[0] > 180) break; } return L.sort((a, b) => a - b)[L.length >> 1]; };
+  RD.med = []; for (let k = 0; k < 3; k++) { const m = await mede(); RD.med.push([qi, Math.round(m * 10) / 10]); const lim = ehToque ? 24 : 15; if (m > lim && qi > 0) { qi--; if (qi === 1 && !ehToque && m > lim * 2.4) qi = 0; mudaQ(); await aquece(.96, .99); renderTudo(); } else { if (k === 0 && ehToque && qi === 1 && m < 6.5) { qi = 2; mudaQ(); await aquece(.96, .99); renderTudo(); continue; } break; } } // 24 ms parado deixa folga para 30 quadros na luta
+  guarda('mar-q', qi); guarda('mar-med', '2');
+}
+// escala dinâmica: desce rápido quando falta fôlego; sobe um degrau de cada vez e, se o degrau não couber, espera cada vez mais antes de tentar de novo
+const RD = { L: [], bom: 0, ruim: 0, espera: 12, subiu: 0, fez: 0, jogo: 0, ref: 0, piso: 0, med: null, zera() { this.L.length = 0; this.bom = this.ruim = this.subiu = this.ref = this.piso = 0; } };
+const escMin = () => ehToque ? .6 : .55;
+function poeEscala(v) { v = clamp(Math.round(v * 100) / 100, escMin(), 1); if (v === escala) return; escala = v; redimensiona(); RD.L.length = 0; if (GX.perfil === 'auto') guarda('mar-esc', escala); }
+function ajustaEscala(ms, lim) {
+  if (!GX.din) { if (escala < 1) poeEscala(1); return; } if (ms > 250 || ms < 1 || UI.aberta && UI.aberta !== 'fala' || PARAM_Q !== null && !window.PROVA_ESC) return; // soluço, menu ou teste não contam
+  const L = RD.L; L.push(ms); if (L.length < 45) return; const o = L.slice().sort((a, b) => a - b), m = o[22], alto = o[38], alvo = Math.max(RD.piso, lim ? 1000 / lim : ehToque ? 30 : 17.5); L.length = 0; const pior = m > alvo * 1.15 || alto > alvo * 1.7 && m > alvo, folga = m < alvo * 1.08;
+  if (pior) { RD.bom = 0; if (RD.subiu) { RD.subiu = 0; RD.espera = Math.min(240, RD.espera * 2.5); poeEscala(escala - .08); return; } if (++RD.ruim < 2 && m < alvo * 1.6) return; if (escala === 1) RD.ref = m; if (escala > escMin()) { RD.ruim = 0; RD.espera = clamp(RD.espera * 1.6, 25, 240); poeEscala(escala - (m > alvo * 1.6 ? .16 : .08)); } else if (!ehToque && !RD.fez && Math.abs(m - 33.3) < 1.2 && o[4] > m * .95 && alto < m * 1.05 && m > RD.ref * .95) { RD.piso = m; RD.fez = 1; poeEscala(1); } /* encolher a imagem não ajudou: a tela é que está limitada (30 Hz, economia de energia) */ else if (RD.ruim > 3 && qi > 0 && GX.perfil === 'auto' && !roteiro.length) { qi--; mudaQ(); UI.aviso('Imagem ajustada para manter a fluidez'); } return; }
+  RD.ruim = 0; if (!folga || escala >= 1) { if (escala >= 1) RD.subiu = 0; return; } RD.bom += m * 45 / 1000; if (RD.subiu && RD.bom > 4) RD.subiu = 0; if (RD.bom > RD.espera) { RD.bom = 0; RD.subiu = 1; poeEscala(escala + .08); }
+}

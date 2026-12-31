@@ -42,21 +42,23 @@ let corSuja = 0, tMasc = 0; function subirMascaras(dt) { tMasc -= dt; if (tMasc 
 // As peças (passos, golpes, vozes) estão em 41-foley.js. Regra da história: a canção só é CANTADA nas cenas; a música cita os versos 1 a 4 em instrumento, e os versos 5 e 6 só depois do final.
 const Som = (() => {
   let c, M, cena, abafa, mus, musD, calma, luta, efG, peG, amG, voG, uiG, rev, revG, vento, ventoG, chuvaG, fogoG, cama, vq = null, cantora = null, falando = null;
+  // limite de vozes: inteiro no computador, perto da metade no celular (menos ainda no perfil Baixo e na economia de bateria). As 9 primeiras são as camas do ambiente
+  const vozes = () => GX.bat || ehToque && qi === 0 ? .4 : ehToque ? .55 : qi === 0 ? .6 : 1;
   const cn = { ef: 1, am: 1, vo: 1, ui: 1 }; let vol = .8, vm = .55, tenso = 0, chefe = 0, prox = 0, passoM = 0;
-  const pronto = () => c && c.state === 'running', cabe = (lim = 72) => _fontes.n < lim, agora = () => c.currentTime, para = (p, v, k = .3) => p.setTargetAtTime(v, agora(), k);
+  const pronto = () => c && c.state === 'running', cabe = (lim = 72) => _fontes.n < (lim > 9 ? 9 + (lim - 9) * vozes() : lim), agora = () => c.currentTime, para = (p, v, k = .3) => p.setTargetAtTime(v, agora(), k);
   const ga = v => { const g = c.createGain(); g.gain.value = v; return g; }, F = (tp, f, Q = .7) => { const b = c.createBiquadFilter(); b.type = tp; _kr(b.frequency).value = f; b.Q.value = Q; return b; };
   const on = () => {
     if (c) { if (c.state !== 'running' && !document.hidden) c.resume?.()?.catch?.(() => { }); return; }
-    try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { c = null; return; }
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (ehToque) try { c = new AC({ sampleRate: 32000 }); } catch (e) { } /* alto-falante de celular não passa de 16 kHz: um terço a menos de conta */ c ||= new AC(); } catch (e) { c = null; return; }
     try { monta(); } catch (e) { console.warn('som desligado:', e); c = null; }
   };
   function monta() {
     M = ga(vol); const cp = c.createDynamicsCompressor(); cp.threshold.value = -16; cp.knee.value = 10; cp.ratio.value = 4; cp.attack.value = .006; cp.release.value = .16; const lm = c.createDynamicsCompressor(); lm.threshold.value = -5; lm.knee.value = 0; lm.ratio.value = 20; lm.attack.value = .001; lm.release.value = .08;
     const sa = ga(.74), mole = c.createWaveShaper(), cv = new Float32Array(2049); for (let i = 0; i < cv.length; i++) { const x = i / 1024 - 1, a = Math.abs(x); cv[i] = Math.sign(x) * (a < .7 ? a : .7 + .26 * Math.tanh((a - .7) / .26)); } mole.curve = cv; // última rede: arredonda acima de 0,7 e nunca passa de 0,91
     M.connect(cp).connect(lm).connect(sa).connect(mole).connect(c.destination);
-    cena = ga(1); cena.connect(M); abafa = F('lowpass', 20000, .4); abafa.connect(cena); mus = ga(vm); musD = ga(1); mus.connect(musD).connect(abafa); calma = ga(.62); luta = ga(0); calma.connect(mus); luta.connect(mus); efG = ga(cn.ef); efG.connect(abafa); peG = ga(.62); peG.connect(efG); amG = ga(cn.am); amG.connect(abafa); voG = ga(cn.vo); voG.connect(cena); uiG = ga(cn.ui); uiG.connect(M);
+    cena = ga(1); cena.connect(M); abafa = F('lowpass', Math.min(20000, c.sampleRate * .49), .4); abafa.connect(cena); mus = ga(vm); musD = ga(1); mus.connect(musD).connect(abafa); calma = ga(.62); luta = ga(0); calma.connect(mus); luta.connect(mus); efG = ga(cn.ef); efG.connect(abafa); peG = ga(.62); peG.connect(efG); amG = ga(cn.am); amG.connect(abafa); voG = ga(cn.vo); voG.connect(cena); uiG = ga(cn.ui); uiG.connect(M);
     // sala: cauda de 2,4 s que vai escurecendo, como pedra molhada
-    const sr = c.sampleRate, ir = c.createBuffer(2, sr * 2.4, sr); for (let k = 0; k < 2; k++) { const a = ir.getChannelData(k); let y = 0; for (let i = 0; i < a.length; i++) { const u = i / a.length; y += ((Math.random() * 2 - 1) - y) * (.75 * (1 - u) ** 2 + .06); a[i] = y * Math.exp(-5.2 * u) * Math.min(1, i / (sr * .012)) * (1 - u); } } rev = c.createConvolver(); rev.buffer = ir; revG = ga(.32); rev.connect(revG).connect(cena);
+    const sr = c.sampleRate, durR = ehToque ? 1.5 : 2.4, ir = c.createBuffer(2, sr * durR, sr); for (let k = 0; k < 2; k++) { const a = ir.getChannelData(k); let y = 0; for (let i = 0; i < a.length; i++) { const u = i / a.length; y += ((Math.random() * 2 - 1) - y) * (.75 * (1 - u) ** 2 + .06); a[i] = y * Math.exp(-5.2 * u) * Math.min(1, i / (sr * .012)) * (1 - u); } } rev = c.createConvolver(); rev.buffer = ir; revG = ga(.32); rev.connect(revG).connect(cena);
     const B = _banco(c); cama = {}; const laco = (nome, b, tipo, f, Q, taxa = 1, pan = 0) => { const s = _conta(c.createBufferSource()); s.buffer = b; s.loop = true; s.playbackRate.value = taxa; const fl = F(tipo, f, Q), g = ga(0); s.connect(fl).connect(g); lado(g, pan).connect(amG); s.start(0, Math.random() * b.duration); cama[nome] = { f: fl, g }; return [g, fl]; };
     [ventoG, vento] = laco('vento', B.branco, 'bandpass', 320, .7);[chuvaG] = laco('chuva', B.branco, 'highpass', 3200, .3, .93);[fogoG] = laco('fogo', B.branco, 'bandpass', 900, .5, .87);
     laco('peso', B.marrom, 'lowpass', 170, .8, .8, -.35); laco('corrente', B.marrom, 'bandpass', 260, 1.3, .55, .4); laco('assobio', B.branco, 'bandpass', 1350, 9, .8, .3); laco('folhas', B.branco, 'bandpass', 4300, .8, .6, -.25); laco('beira', B.branco, 'bandpass', 760, .8, .7, .1);

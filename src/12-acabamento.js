@@ -31,3 +31,10 @@ function preparaSombra() {
   ` + CH_SOMBRA.slice(k);
 }
 preparaSombra();
+
+// ===== Luz que não chega não se calcula: mesma imagem, menos conta por pixel =====
+{ const K = THREE.ShaderChunk, troca = (n, a, b) => { if (K[n].includes(a)) K[n] = K[n].replaceAll(a, b); else console.warn('trecho do three.js mudou:', n); };
+  troca('lights_physical_pars_fragment', 'vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; if ( irradiance.r + irradiance.g + irradiance.b <= 0.0 ) return;'); // lâmpada fora de alcance ou de costas
+  troca('lights_fragment_begin', '( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap', '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap'); // face virada contra o sol já é escura: não procura sombra
+  // reflexo do ambiente em superfície fosca é a própria luz do ambiente (só no celular)
+  troca('lights_fragment_maps', 'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', '\n#if defined( QT ) && QT < 2\nif ( material.roughness > .62 ) radiance += iblIrradiance * .31831; else\n#endif\nradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );'); }

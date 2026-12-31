@@ -44,7 +44,7 @@ const PERFIS = { // Baixo, Médio, Alto, Ultra
 const Q = [['Baixo', .8], ['Médio', 1.15], ['Alto', 1.5], ['Ultra', 2]].map(([nome, pr], k) => Object.assign({ nome, pr }, ...Object.keys(NIV).map(o => NIV[o].v[PERFIS[o][k]])));
 const GX0 = { perfil: 'auto', c: {}, resol: 0, esc: 1, fps: 0, din: true, fov: 60, brilho: 1, neb: 1, tex: 0, bat: false, cont: false }, GX = { ...GX0 };
 try { Object.assign(GX, JSON.parse(localStorage.getItem('mar-gfx') || '{}')); if (localStorage.getItem('mar-gfx-prova')) { Object.assign(GX, GX0, JSON.parse(localStorage.getItem('mar-gfx-prova'))); localStorage.removeItem('mar-gfx-prova'); localStorage.setItem('mar-gfx', JSON.stringify(GX)); } } catch (e) { }
-let qi = ehToque ? 1 : 2;
+let qi = ehToque ? (navigator.deviceMemory || 4) < 4 ? 0 : 1 : 2; // celular com 3 GB ou menos começa no Baixo
 try { const s = localStorage.getItem('mar-q'); if (s !== null) qi = clamp(+s | 0, 0, 3); } catch (e) { }
 if (PARAM_Q !== null) { qi = PARAM_Q; Object.assign(GX, GX0); }
 const montaQ = () => { const o = { ...Q[qi] }; if (GX.perfil === 'custom') for (const k in GX.c) if (NIV[k]?.v[GX.c[k]]) Object.assign(o, NIV[k].v[GX.c[k]]); if (GX.bat) Object.assign(o, { part: Math.min(o.part, .4), raios: false, vol: false, refl: Math.min(o.refl, .3), msaa: Math.min(o.msaa, 2) }); return o; };
