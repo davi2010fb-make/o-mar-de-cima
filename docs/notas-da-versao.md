@@ -1,3 +1,11 @@
+## Versão 2.4: Rodada 1 de melhorias
+
+- Oceano no céu, luz, chão, capim, rochas e corais refeitos.
+- Abertura nova, falas novas e uma canção de ninar original.
+- Vila habitada, quatro vizinhos, duas missões, três acontecimentos na trilha e um inimigo novo.
+- Golpes com peso, rostos que se mexem, sons e música novos.
+- Menos peso para o aparelho e medidor de FPS em Opções.
+
 ## Versão 2.3: Gota-Guia
 
 - Missão nova no começo do jogo, com Lia, na Vila da Quilha.

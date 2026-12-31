@@ -2,7 +2,7 @@
 const CATS = { armas: 'Armas', roupas: 'Roupas', consumo: 'Provisões', materiais: 'Materiais', chave: 'Itens-chave', achados: 'Achados' }, CAT0 = Object.keys(CATS), RAR = ['Comum', 'Raro', 'Lendário'], PILHA = 10, VAGAS_B = 16;
 // at: multiplicadores que valem no jogo. dano, ritmo, postura, alcance | defesa (dano sofrido), passo, folego (gasto de ar), pressao, cura
 const ITENS = {
-  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Caíque cortou esta lâmina da quilha velha do barco de vocês. Ainda cheira a breu quando esquenta.' },
+  sabre: { c: 'armas', n: 'Sabre de Quilha', r: 0, m: 'sabre', L: .92, at: { dano: 1, ritmo: 1, postura: 1, alcance: 1 }, mat: 'rebite', d: 'Lia cortou esta lâmina da quilha do barco que caiu com você. Ainda cheira a breu quando esquenta.' },
   ferro: { c: 'armas', n: 'Ferro de Afogado', r: 0, m: 'ferro', L: 1.18, costas: 1, at: { dano: 1.4, ritmo: .78, postura: 1.65, alcance: 1.15 }, mat: 'rebite', d: 'Os Afogados arrastam estes ferros pelo fundo há quinze anos. O dono deste largou primeiro.' },
   coralina: { c: 'armas', n: 'Lâmina Coralina', r: 1, m: 'coralina', L: .86, at: { dano: .84, ritmo: 1.28, postura: .8, alcance: .96 }, mat: 'ramo', d: 'Cresceu em volta da corrente enquanto ela aguentou o mar. Corta depressa, como quem tem pouco tempo.' },
   cutelo: { c: 'armas', n: 'Cutelo do Capitão', r: 1, m: 'cutelo', L: .86, at: { dano: 1.26, ritmo: .88, postura: 1.35, alcance: 1 }, mat: 'rebite', d: 'A última ordem gravada no cabo é "não soltar". Ele não soltou. Você teve que pedir com jeito.' },
@@ -21,9 +21,9 @@ const ITENS = {
   caldo: { c: 'consumo', n: 'Caldo de Sal', r: 1, m: 'caldo', uso: 'Recupera vida aos poucos por 45 segundos.', faz: { ramo: 1, cristal: 2 }, d: 'Lia garante que cura até saudade. A parte da saudade ainda não foi provada.' },
   rebite: { c: 'materiais', n: 'Rebite de Escafandro', r: 0, m: 'rebite', de: 'Cai dos Afogados e dos capitães.', d: 'Segurava alguém do lado de dentro.' },
   lona: { c: 'materiais', n: 'Lona Encharcada', r: 0, m: 'lona', de: 'Cai dos Afogados e dos arpoadores.', d: 'Quinze anos fora da água e ainda pinga.' },
-  vidro: { c: 'materiais', n: 'Vidro de Visor', r: 0, m: 'vidro', de: 'Cai dos arpoadores, dos capitães e das lapas.', d: 'Do lado de dentro, alguém riscou contas de dias. Param no nono.' },
+  vidro: { c: 'materiais', n: 'Vidro de Visor', r: 0, m: 'vidro', de: 'Cai dos arpoadores e dos capitães.', d: 'Do lado de dentro, alguém riscou contas de dias. Param no nono.' },
   fel: { c: 'materiais', n: 'Fel de Baiacu', r: 0, m: 'fel', de: 'Cai dos baiacus, se eles não explodirem antes.', d: 'Roxo, espinhento e ofendido.' },
-  ramo: { c: 'materiais', n: 'Ramo de Coral', r: 0, m: 'ramo', de: 'Cai de quem ronda a Floresta de Coral, das lapas e da chuva de baixo.', d: 'Continua crescendo no bolso. Bem devagar.' },
+  ramo: { c: 'materiais', n: 'Ramo de Coral', r: 0, m: 'ramo', de: 'Cai de quem ronda a Floresta de Coral.', d: 'Continua crescendo no bolso. Bem devagar.' },
   cristal: { c: 'materiais', n: 'Cristal de Sal', r: 0, m: 'cristal', de: 'Cai de quem ronda o Espelho de Sal.', d: 'Segure contra a luz: dentro tem uma onda parada.' },
   manopla: { c: 'chave', n: 'Manopla do Arpão', r: 1, m: 'manopla', d: 'A corda brilha porque lembra do caminho. Prende em aros, baleias e inimigos.' },
   elo0: { c: 'chave', n: 'Elo do Coral', r: 1, m: 'elo_coral', d: 'Quente ao toque. Quando a corrente partiu, alguém lá em cima prendeu o choro.' },

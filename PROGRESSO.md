@@ -18,8 +18,20 @@ Plano completo e mapa por região: [docs/conteudo/plano.md](docs/conteudo/plano.
 - O minimapa agora funciona também dentro dos interiores e mostra só as salas já visitadas.
 - Saves antigos que já usavam o minimapa recebem o item sozinhos.
 
+## Pronto (versão 2.4): Rodada 1 de melhorias com agentes
+Trecho da abertura até a Gota-Guia, a vila e a primeira luta. Detalhes em `docs/rodadas/`.
+- **Gráficos**: oceano no céu refeito, luz, sombras e horários. **Texturas**: chão, capim, rochas, corais, 17 peças da vila.
+- **Animação**: golpes com peso, rostos, gestos, câmera que vê através dos objetos. **Som**: canção, 10 ambientes, vozes, música adaptativa.
+- **História**: abertura nova, falas por progresso, 6 vestígios, `docs/conteudo/historia.md`. **Conteúdo**: vila habitada, 4 vizinhos, 2 missões, 3 acontecimentos, chuva de baixo, lapa-do-avesso.
+- **Desempenho**: vila de 235 para 149 desenhos e de 1,84 para 1,28 milhão de triângulos na qualidade alta; escolha automática de qualidade e medidor de FPS nas Opções.
+- **Testes**: nenhum defeito crítico; os 5 altos e 7 médios corrigidos pelo Supervisor.
+
+### Defeitos conhecidos (ver `docs/rodadas/testes-r1.md`)
+- Final "soltar" mal enquadrado; cabelo de Maré passa pela Iúna antes da escolha; faixa branca do farol borrada de perto.
+- O agente de Testes não deu nota de novo depois das correções.
+
 ## Próximo passo
-Floresta de Coral, no mesmo padrão e com ideias próprias: masmorra **O Pulmão** (vento e respiração), chefe, 2 interiores, missões e 3 inimigos.
+**Rodada 2**: levar o padrão do trecho às áreas mais visitadas e fechar os defeitos conhecidos. Depois, Rodada 3 (outras regiões, começando pela Floresta de Coral com O Pulmão) e Rodada 4.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

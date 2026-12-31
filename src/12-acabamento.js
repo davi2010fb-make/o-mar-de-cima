@@ -17,7 +17,7 @@ function texAcabamentos() {
   for (let f = 0; f < 8; f++) { for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) { const v = (((y + .5) / A - .05) / .9 + 1) % 1, o = F[f](x / L, v), i = (f * A + y) * L + x; al[y * L + x] = clamp(o[0]); d[i * 4] = clamp(o[0]) * 255; d[i * 4 + 1] = clamp(o[1]) * 255; } for (let y = 0; y < A; y++) for (let x = 0; x < L; x++) { const i = (f * A + y) * L + x, dx = al[y * L + (x + 1) % L] - al[y * L + (x + L - 1) % L], dy = al[Math.min(A - 1, y + 1) * L + x] - al[Math.max(0, y - 1) * L + x]; d[i * 4 + 2] = clamp(.5 - dx * 1.6) * 255; d[i * 4 + 3] = clamp(.5 - dy * 1.6) * 255; } }
   const t = new THREE.DataTexture(d, L, A * 8); t.wrapS = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-// gerada em inicia(), já com a tela de progresso à vista
+U.uTrim.value = texAcabamentos();
 
 // ===== Sombras com penumbra real: nítidas junto ao objeto, macias longe dele =====
 const CH_SOMBRA = THREE.ShaderChunk.shadowmap_pars_fragment;
@@ -31,10 +31,3 @@ function preparaSombra() {
   ` + CH_SOMBRA.slice(k);
 }
 preparaSombra();
-
-// ===== Luz que não chega não se calcula: mesma imagem, menos conta por pixel =====
-{ const K = THREE.ShaderChunk, troca = (n, a, b) => { if (K[n].includes(a)) K[n] = K[n].replaceAll(a, b); else console.warn('trecho do three.js mudou:', n); };
-  troca('lights_physical_pars_fragment', 'vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color; if ( irradiance.r + irradiance.g + irradiance.b <= 0.0 ) return;'); // lâmpada fora de alcance ou de costas
-  troca('lights_fragment_begin', '( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap', '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap'); // face virada contra o sol já é escura: não procura sombra
-  // reflexo do ambiente em superfície fosca é a própria luz do ambiente (só no celular)
-  troca('lights_fragment_maps', 'radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', '\n#if defined( QT ) && QT < 2\nif ( material.roughness > .62 ) radiance += iblIrradiance * .31831; else\n#endif\nradiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );'); }
