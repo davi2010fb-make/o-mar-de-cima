@@ -26,12 +26,20 @@ Trecho da abertura até a Gota-Guia, a vila e a primeira luta. Detalhes em `docs
 - **Desempenho**: vila de 235 para 149 desenhos e de 1,84 para 1,28 milhão de triângulos na qualidade alta; escolha automática de qualidade e medidor de FPS nas Opções.
 - **Testes**: nenhum defeito crítico; os 5 altos e 7 médios corrigidos pelo Supervisor.
 
-### Defeitos conhecidos (ver `docs/rodadas/testes-r1.md`)
-- Final "soltar" mal enquadrado; cabelo de Maré passa pela Iúna antes da escolha; faixa branca do farol borrada de perto.
-- O agente de Testes não deu nota de novo depois das correções.
+## Pronto (versão 2.5): Rodada 2
+- Mais luz nas sombras e nos paredões, em todas as qualidades; recife mais claro.
+- Farol em tábuas pintadas, pedras soltas e esponjas refeitas, peças da vila melhores no celular.
+- Final "soltar" reencenado: as duas no quadro, a mãe sobe e o mar desce. Iúna e Maré mais afastadas antes da escolha.
+- Primeira conversa com Baltazar mais curta; chuva de baixo para ao sair da região; botões e dicas somem na conversa.
+- Conferidos: botão A pula cena, dica acima da barra do chefe, noite mais escura que o dia.
+
+### Defeitos conhecidos
+- Quem corre atravessa a praia depressa e perde parte do que há nela.
+- Dentro dos navios abertos do mundo de fora está escuro demais.
+- Notas desta rodada foram dadas por quem fez o trabalho, sem um segundo testador.
 
 ## Próximo passo
-**Rodada 2**: levar o padrão do trecho às áreas mais visitadas e fechar os defeitos conhecidos. Depois, Rodada 3 (outras regiões, começando pela Floresta de Coral com O Pulmão) e Rodada 4.
+**Rodada 3**, uma região por vez: Floresta de Coral com a masmorra O Pulmão (vento e respiração), chefe, 2 interiores, missões e 3 inimigos. Depois Espelho de Sal, Prado das Quilhas e o que falta nos Navios. Por fim, Rodada 4.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

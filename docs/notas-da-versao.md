@@ -1,3 +1,10 @@
+## Versão 2.5: Rodada 2
+
+- Mundo mais claro nas sombras, recife e paredões mais legíveis.
+- Farol, pedras e vila com acabamento melhor, inclusive no celular.
+- Um dos finais foi reencenado.
+- Conversa inicial mais curta e correções de tela.
+
 ## Versão 2.4: Rodada 1 de melhorias
 
 - Oceano no céu, luz, chão, capim, rochas e corais refeitos.

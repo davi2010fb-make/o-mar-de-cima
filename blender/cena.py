@@ -1,4 +1,18 @@
 from lib import *
+def tabuado(a,b,passo): # tabuas de casco pintadas em faixas: escorrido de sal e ferrugem, pe umido
+    A,B=lin(a),lin(b)
+    def f(P,N):
+        M=np.repeat(P.reshape(-1,3,3).mean(1),3,0) if len(P)%3==0 else P; t=np.floor(M[:,1]/passo).astype(int)%2; an=np.arctan2(P[:,0],P[:,2]); k=np.sin(an*13+np.floor(an*4)*2.1)*np.sin(an*31+1.3)
+        s1=np.clip(k*.5+.5,0,1)**3*(.55+.45*np.sin(P[:,1]*1.1+an*5)); C=np.where(t[:,None]==0,A,B)*(1-.42*s1[:,None])
+        pe=np.clip(1-(P[:,1])/3.2,0,1)[:,None]; return C*(1-pe*.6)+lin('#3d4a35')*pe*.6
+    return f
+def lasca(c): # pedra solta: base umida, veio claro, musgo no topo
+    A=lin(c)
+    def f(P,N):
+        v=np.sin(P[:,0]*7+np.sin(P[:,1]*9)*1.6+P[:,2]*4); w=np.sin(P[:,1]*13+P[:,0]*3)*np.sin(P[:,2]*11)
+        C=A*(.72+.22*v[:,None]*.5+.16*w[:,None]); mu=np.clip((N[:,1]-.45)*2.2,0,1)*np.clip(.6+w*.6,0,1); C=C*(1-mu[:,None]*.65)+lin('#5d6a3a')*mu[:,None]*.65
+        return C*(.9+.35*np.clip(P[:,1]/.55,0,1))[:,None]
+    return f
 def pedra(m,r,pos,cor,rot=(0,0,0),am=.13,fr=1.5,sub=2,mat=PEDRA): return m.eli(r,pos,cor,mat,rot,sub,am,fr)
 CR=['#f0644a','#ff8f6b','#e84d7a','#ffc27a','#7b5bd6','#35b8b0']
 def armas():
@@ -78,7 +92,7 @@ def cenario():
         if k==1: # esponja-tubo: anéis de crescimento e boca torta
             for x,z,h in((0,0,3.0),(.62,.2,2.1),(-.5,.35,2.5),(.1,-.6,1.7),(-.35,-.5,1.1),(.5,-.5,1.3)):
                 q=[(.15,-.3)]+[(.17+.17*t**1.5+.028*math.sin(t*h*9+x*7),h*t) for t in np.linspace(.06,.93,9)]+[(.40,h*.99),(.435,h*1.03),(.36,h*1.035),(.27,h*.96),(.22,h*.8)]
-                m.torno(q,lambda P,N,h=h:(lin('#5b2f2a')+(lin('#c4694c')-lin('#5b2f2a'))*np.clip(P[:,1:2]/h,0,1)**.8)*(.8+.3*np.sin(P[:,1:2]*9+x*7)),(.75,0,.0,.8),pos=(x,0,z),rot=(x*9,0,-z*9),seg=14,ond=.055,nond=5,fecha=False,ang=65)
+                m.torno(q,lambda P,N,h=h:(lin('#8a4a3c')+(lin('#e08a5e')-lin('#8a4a3c'))*np.clip(P[:,1:2]/h,0,1)**.8)*(.8+.3*np.sin(P[:,1:2]*9+x*7)),(.75,0,.0,.8),pos=(x,0,z),rot=(x*9,0,-z*9),seg=14,ond=.055,nond=5,fecha=False,ang=65)
         if k==2: # coral-alface: folhas onduladas de borda clara, saindo de um pé só
             Q=random.Random(41)
             def folha(a,W,H,cur,y0=-.25,NU=20,NV=4): # leque arredondado: ângulo x raio
@@ -131,7 +145,7 @@ def cenario():
             e=[pt(-1,j/n),pt(1,j/n),pt(1,(j+1)/n),pt(-1,(j+1)/n)]; uv=[(0,j/n),(1,j/n),(1,(j+1)/n),(0,(j+1)/n)]
             for q in(0,1,2,0,2,3): P.append(e[q]); N.append((0,.9,.3)); C.append(lin('#6c7343')*(.55+.6*uv[q][1])); M.append((*uv[q],0,0))
     m.cur['ch'].append([np.array(P,float),np.array(N,float),np.array(C),np.array(M,float)]); exporta(m)
-    for i in range(3): m=Modelo('rocha%d'%i,1.2,.5); m.funde([pedra(m,(1.2,.9+.4*i,1.0),(0,.35,0),'#b8b8b0',am=.2,fr=1.3+i*.4),pedra(m,(.7,.6,.8),(.8-i*.6,.15,.3),'#a7a79f',am=.2,fr=2)],.12,300,0,ang=30); m.c('c',0,0,1.05,-1,1.0+.4*i); exporta(m)
+    for i in range(3): m=Modelo('rocha%d'%i,1.2,.5); m.funde([pedra(m,(1.2,.9+.4*i,1.0),(0,.35,0),lasca('#b8b8b0'),am=.2,fr=1.3+i*.4,sub=3),pedra(m,(.7,.6,.8),(.8-i*.6,.15,.3),lasca('#a7a79f'),am=.2,fr=2)],.12,300,0,ang=30); m.c('c',0,0,1.05,-1,1.0+.4*i); exporta(m)
     m=Modelo('concha',.4,.5); [m.torno([(0,0),(.16,.1),(.5,.62),(.55,.72)],listras('#f3dcc0','#e8a58a',passo=.09),(.35,0,0,.2),pos=(0,.1,s*.02),rot=(s*(35),0,0),seg=22,ell=.3,ond=.05,nond=11,esp=.03) for s in(1,-1)]; m.eli(.13,(0,.24,.12),'#fff4e8',GLOW(.45),sub=3); exporta(m)
     m=Modelo('anemona',.3,.45); m.torno([(.3,-.1),(.34,.12),(.26,.2),(0,.18)],grad('#4a2436','#a34d63',-.1,.2),PELE,seg=14,ond=.05,nond=7); [m.tubo([(math.cos(a)*r,.16,math.sin(a)*r),(math.cos(a)*r*1.5,.42,math.sin(a)*r*1.5),(math.cos(a)*r*2.1,.55+.1*math.sin(i),math.sin(a)*r*2.1)],[.034,.024,.013],grad('#b5566e','#f3b9b0',.16,.62),(.5,0,.07,.1),5) for i,(a,r) in enumerate((i*2.4,.08+.2*math.sqrt(i/26)) for i in range(26))]; exporta(m)
     # farol de descanso
@@ -151,7 +165,7 @@ def casas():
     for n,c in(('casa0','#6b4a34'),('casa1','#4f5f5a')):
         m=Modelo(n,1.6,.6); casco_navio(m,(0,3.5,0),(180,0,0),.62 if n=='casa0' else .55,c); m.box((3.0,2.6,.2),(0,1.2,5.15 if n=='casa0' else 4.4),'#7d5a3a',MAD,bev=.03); [m.box((.35,2.2,.16),(x*1.62,.8,-4.2+i*.5+(0 if n=='casa0' else .4)),lin('#7d5a3a')*R.uniform(.7,1.15),MAD,rot=(0,90,0),bev=.02) for x in(-1,1) for i in range(18 if n=='casa0' else 16)]; m.box((3.0,2.2,.2),(0,.8,-4.7 if n=='casa0' else -4.0),'#6b4a34',MAD,bev=.03); z=5.3 if n=='casa0' else 4.55
         m.box((1.0,1.9,.12),(-.6,.95,z),'#e5533d',MAD,bev=.03); m.torno([(.36,0),(.42,.03),(.42,.08),(.34,.1)],'#d8a24a',BRONZE,pos=(.85,1.5,z-.02),rot=(90,0,0),seg=20,fecha=False); m.eli((.36,.36,.05),(.85,1.5,z+.02),'#ffc070',GLOW(.45)); m.tubo([(1.2,4,-2),(1.2,5.6,-2),(1.6,5.9,-2)],.16,'#4c5458',(.6,.9,0,.6),9); [m.tubo([(-1.6+i*.8,2.65,z),(-1.6+i*.8,2.2-.1*(i%2),z+.05)],.02,'#d8c9a0',PANO,4) for i in range(5)]; [m.eli((.09,.12,.09),(-1.6+i*.8,2.1-.1*(i%2),z+.05),['#8ffcf0','#ffc070'][i%2],GLOW(.6),sub=1) for i in range(5)]; m.c('b',0,0,1.9,5.2 if n=='casa0' else 4.5,0,-1,4.3); exporta(m)
-    m=Modelo('farol_grande',2.2,.6); H=17; m.torno([(3.4,-3),(3.2,.6),(2.7,1.2),*[(2.7-.6*k/16,1.2+(H-2.2)*k/16) for k in range(1,17)],(2.8,H-.4),(2.8,H)],listras('#e9e2d2','#c9402c',passo=1.85),BARRO,seg=26,ang=60); [m.tubo([(math.cos(a)*1.7,H,math.sin(a)*1.7),(math.cos(a)*1.7,H+2.6,math.sin(a)*1.7)],.08,'#4c5458',ACO,6) for a in(i/8*TAU for i in range(8))]; m.torno([(1.9,H+2.6),(2.1,H+2.7),(.5,H+4.1),(0,H+4.5)],'#3f7f73',(.6,.5,0,.7),seg=20); m.eli((.8,1.0,.8),(0,H+1.3,0),'#ffc870',GLOW(.9),sub=3); m.box((1.1,2.1,.2),(0,1.05,3.1),'#2f5d6b',MAD,bev=.03); [m.box((.5,.8,.1),(math.sin(a)*2.45,y,math.cos(a)*2.45),'#ffc070',GLOW(.35),rot=(0,math.degrees(a),0)) for a,y in((.8,6),(2.6,9),(-1,12))]; m.c('c',0,0,2.75,-3,H); exporta(m)
+    m=Modelo('farol_grande',2.2,.6); H=17; m.torno([(3.4,-3),(3.2,.6),(2.7,1.2),*[(2.7-.6*k/16,1.2+(H-2.2)*k/16) for k in range(1,17)],(2.8,H-.4),(2.8,H)],tabuado('#c9bb9c','#a83a2a',1.85),MAD,seg=26,ang=60); [m.tubo([(math.cos(a)*1.7,H,math.sin(a)*1.7),(math.cos(a)*1.7,H+2.6,math.sin(a)*1.7)],.08,'#4c5458',ACO,6) for a in(i/8*TAU for i in range(8))]; m.torno([(1.9,H+2.6),(2.1,H+2.7),(.5,H+4.1),(0,H+4.5)],'#3f7f73',(.6,.5,0,.7),seg=20); m.eli((.8,1.0,.8),(0,H+1.3,0),'#ffc870',GLOW(.9),sub=3); m.box((1.1,2.1,.2),(0,1.05,3.1),'#2f5d6b',MAD,bev=.03); [m.box((.5,.8,.1),(math.sin(a)*2.45,y,math.cos(a)*2.45),'#ffc070',GLOW(.35),rot=(0,math.degrees(a),0)) for a,y in((.8,6),(2.6,9),(-1,12))]; m.c('c',0,0,2.75,-3,H); exporta(m)
     m=Modelo('barco',.8,.55); casco_navio(m,(0,-.2,0),(0,0,0),.26,'#8a5a3a'); m.c('b',0,0,.85,2.4,0,-1,.7); exporta(m)
     m=Modelo('varal',.5,.5); [m.tubo([(x,-.3,0),(x,2.6,0)],.06,'#6b4c33',MAD,6) for x in(-2.4,2.4)]; m.tubo([(-2.4,2.5,0),(0,2.25,0),(2.4,2.5,0)],.015,'#d8c9a0',PANO,4); [m.eli((.1,.2,.03),(-1.8+i*.6,2.12,0),R.choice(['#ff9a6b','#9fdcd6','#ffd9a0']),(.4,0,0,.2),rot=(0,0,8*(-1)**i)) for i in range(7)]; exporta(m)
 def tudo(): armas(); bichos(); cenario(); casas()
