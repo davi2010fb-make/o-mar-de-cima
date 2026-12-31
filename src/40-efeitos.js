@@ -84,7 +84,7 @@ const Som = (() => {
   const tambor = (f, v, a = 0, o = luta) => { if (!pronto() || !cabe(66)) return; const t = agora() + a; _tom(c, o, t, f * 1.5, f * .62, .3, v, 'sine', .003); _camada(c, o, t, _banco(c).marrom, 'bandpass', f * 6, f * 3, .8, [[0, 0], [.003, v * .9], [.07, 1e-4]], 1.3); };
 
   // ---------- quem apanhou, quem bateu (os outros arquivos não precisam avisar) ----------
-  const CORPO = { afogado: 'oco', arpoador: 'oco', capitao: 'oco', baiacu: 'pele', lume: 'gelatina', casco: 'casca', craqueiro: 'casca', cordame: 'corda', mare: 'agua', moreia: 'escama' };
+  const CORPO = { afogado: 'oco', arpoador: 'oco', capitao: 'oco', baiacu: 'pele', lume: 'gelatina', casco: 'casca', craqueiro: 'casca', cordame: 'corda', mare: 'agua', moreia: 'escama', bufo: 'pele', ourico: 'casca', falsa: 'casca', engasgo: 'gelatina' };
   const acha = f => { let m = null, q = 1e9; for (const e of inimigos) if (f(e)) { const d = hyp(e.pos.x - P.pos.x, e.pos.z - P.pos.z); if (d < q) { q = d; m = e; } } return m; };
   const saiDe = (e, sala = .12, v = 1, alc = 11) => { const l = onde(e.pos.x, e.pos.z, alc); return lugar(efG, v * Math.max(.05, l.g), l.p, sala); };
   // inimigo arma o golpe: aviso no corpo dele, para reagir de ouvido

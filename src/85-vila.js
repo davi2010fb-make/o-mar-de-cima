@@ -112,6 +112,7 @@ function falaDita() {
   proseia('d1', [['dChuva', !!v.chuvas, D('Choveu porcaria do mar e você saiu catando? Muito bem. Menos para eu varrer.')], ['dArca', !!v.arca, D('Aquele estrondo na trilha. Se tivesse caído na minha porta, eu devolvia.')], ['d0', 1, D('Você é a que caiu. Vi o buraco. Quem cai, varre.', 'Está bem, hoje não. Hoje você senta. Mas não aí, que eu acabei de varrer.')]], roda);
 }
 function falaMirta() {
+  if (falaMirtaCoral()) return;
   const M0 = (...l) => dito('Mirta', ...l), v = vd(), n = String(5480 + Math.floor(P.tempo / 1320)).replace(/(\d)(\d{3})$/, '$1.$2');
   const uni = [['mElo', !!v.elo, M0('Pendurei seu elo do lado dos remos. Pesou no prego. Bom sinal.')], ['mPe', F('pegadas').p3 && !F('pegadas').fim, M0('Passo descalço no pórtico? Vejo toda noite. Não anotei. Não caiu nada, não é comigo.')]];
   if (ehNoite()) { const [roda] = vlF('Mirta', [['Dormi. Onze horas. Perdi o turno e ninguém morreu.'], ['Continua lá em cima. Agora eu sei o nome de quem segura. Dá menos medo. Dá mais, também.']], M0(`Noite ${n}. Continua lá em cima.`), M0('Se cair, eu apito.')); return proseia('m1', [['mApito', 1, [...M0(`Noite ${n}. Continua lá em cima.`, 'Se cair, eu apito.'), ...dito('Iúna', 'E adianta?'), ...M0('Adianta saber.')]], ...uni], roda); }

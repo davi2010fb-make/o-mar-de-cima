@@ -33,13 +33,23 @@ Trecho da abertura até a Gota-Guia, a vila e a primeira luta. Detalhes em `docs
 - Primeira conversa com Baltazar mais curta; chuva de baixo para ao sair da região; botões e dicas somem na conversa.
 - Conferidos: botão A pula cena, dica acima da barra do chefe, noite mais escura que o dia.
 
+## Pronto (versão 2.6): Rodada 3, Floresta de Coral
+Detalhes em [docs/conteudo/regiao-2-coral.md](docs/conteudo/regiao-2-coral.md).
+- **Masmorra O Pulmão**: 9 salas vivas que inspiram e expiram, respiros que sobem, vento que empurra, 5 pranchetas de Ciro, 1 atalho, 1 bolso secreto e o chefe **O Engasgo** em 3 fases.
+- **Interiores menores**: Ninho das Medusas (levar três filhotes à mãe sem lutar) e Estufa de Lia (canos e água).
+- **Missões**: 1 principal (O fôlego preso, com escolha sobre o elmo) e 3 secundárias. Duas deixam correntes permanentes no mapa.
+- **Inimigos**: bufo, ouriço e falsa-pérola. **Itens**: 11, com o Véu de Água-Viva para planar.
+- Paredes orgânicas no motor de interiores, sem custo maior que o da vila.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
-- Notas desta rodada foram dadas por quem fez o trabalho, sem um segundo testador.
+- O Coração, sala do chefe, é grande e pouco variada nas paredes.
+- As três missões secundárias novas são curtas.
+- Notas dadas por quem fez o trabalho, sem um segundo testador.
 
 ## Próximo passo
-**Rodada 3**, uma região por vez: Floresta de Coral com a masmorra O Pulmão (vento e respiração), chefe, 2 interiores, missões e 3 inimigos. Depois Espelho de Sal, Prado das Quilhas e o que falta nos Navios. Por fim, Rodada 4.
+**Rodada 3, continuação**: Espelho de Sal com A Salina do Avesso, em que mexer no reflexo muda o chão. Depois Prado das Quilhas e o que falta nos Navios. Por fim, Rodada 4.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

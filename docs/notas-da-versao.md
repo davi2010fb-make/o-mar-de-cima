@@ -1,3 +1,11 @@
+## Versão 2.6: Floresta de Coral
+
+- Masmorra nova, O Pulmão: um coral que respira, com vento, respiros e um chefe.
+- Véu de Água-Viva: segure Pular no ar para planar.
+- Ninho das Medusas e Estufa de Lia, dois lugares menores para entrar.
+- Quatro missões, três inimigos e onze itens.
+- Correntes novas até o mar, que ficam abertas para sempre.
+
 ## Versão 2.5: Rodada 2
 
 - Mundo mais claro nas sombras, recife e paredões mais legíveis.
