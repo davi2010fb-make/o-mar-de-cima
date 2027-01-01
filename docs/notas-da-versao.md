@@ -1,3 +1,10 @@
+## Versão 3.3: salas de chefe, navios acesos e a praia da queda
+
+- O Coração, a Lâmina e o Miolo ganharam paredes próprias: artérias e costelas, uma rua de sal com janelas acesas, anéis de tronco e raízes.
+- Missão nova logo na praia do começo: junte a carga do barco e monte um abrigo.
+- No abrigo você dorme até amanhecer, até o fim da tarde ou até a noite.
+- Os navios abertos têm lampiões por dentro, e a porta das Raízes ficou visível.
+
 ## Versão 3.2.5: campanha revisada do começo ao fim
 
 - A campanha inteira foi jogada por um robô num save só, com as quatro masmorras, os chefes e os dois finais.

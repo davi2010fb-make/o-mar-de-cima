@@ -35,3 +35,6 @@
 ## Missões do mar de cima (3.2)
 - **Freguesia sumida**: acenda o lampião de três barcos perdidos. Eles voltam para a Feira e as melhorias custam um lume a menos.
 - **Anzóis antigos**: puxe o ferro velho das três baleias. Perto delas você deixa de gastar ar.
+
+## Praia da queda (3.3)
+- **O que caiu com você**: junte o bule, a rede e a lata, e monte um abrigo ao lado do barco. Prêmio: um lugar para dormir até a hora que quiser. A rede seca e a etiqueta com o peixe adiantam dois segredos da história.

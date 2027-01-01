@@ -93,19 +93,22 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Busca por buracos sem saída no mapa: nenhum.
 - Notas: campanha 9, rota do mapa 9, chefes 8,5.
 
+## Pronto (versão 3.3): salas de chefe e praia da queda
+- Modelos em `blender/praia.py`. Sem colisão nas peças de parede, para não mudar as lutas.
+- Missão `carga` e abrigo em `src/99-zzzzzzz-praia.js`. Aparece desde o começo, antes de Baltazar.
+- Campanha inteira refeita pelo robô com o final "segurar junto"; 19 trechos a pé; 42 testes de missão; saves antigos.
+- Custo das salas de chefe: até 122 chamadas e 205 mil triângulos na qualidade alta.
+- Notas: salas de chefe 8,5, praia 8, navios por dentro 8.
+
 ### Defeitos conhecidos
-- Quem corre atravessa a praia depressa e perde parte do que há nela.
-- Dentro dos navios abertos do mundo de fora está escuro demais.
-- As salas dos três chefes novos são grandes e pouco variadas nas paredes.
 - Moinho, Estábulo, Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
-- A entrada das Raízes fica escura contra a luz.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 - Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
 - O Sombrio não pode ser vencido, só evitado. Dificuldade não medida com uma pessoa.
 - Os testes antigos `u3` e `u4` pulam a campanha e por isso não chegam mais aos chefes; `camp.py` cobre essas lutas.
 
 ## Próximo passo
-Versão 3.3: clarear o interior dos navios abertos e a entrada das Raízes; variar as salas dos três chefes das regiões; dar motivo para parar na praia do começo.
+Versão 3.4: madeira própria para Moinho, Estábulo, Casa da Fotógrafa e Observatório; fraqueza para o Sombrio; rever a luta do Boca-de-Lampião.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.
