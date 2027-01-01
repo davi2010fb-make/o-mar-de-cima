@@ -4,7 +4,7 @@
 
 Jogo 3D original de ação e aventura em mundo aberto, em português. O oceano subiu e virou céu, preso por três correntes gigantes. Você é Iúna, a quem a gravidade obedece, e precisa descobrir quem ergueu o mar.
 
-[![Assista ao trailer](imagens/trailer.jpg)](../../releases/download/trailer/trailer-o-mar-de-cima.mp4)
+[![Assista ao trailer](imagens/trailer.jpg)](trailer/trailer-o-mar-de-cima.mp4)
 
 ## Baixar
 
