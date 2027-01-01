@@ -73,7 +73,7 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 
 ## Pronto (versão 3.1): campanha em cinco atos e mar de cima
 - **Campanha** "Quem ergueu o mar": de 5 para 22 passos, em cinco atos. As quatro masmorras entram na história; cada âncora só parte depois que o lugar doente da região é curado. Detalhes em [docs/conteudo/campanha.md](docs/conteudo/campanha.md).
-- **Secundárias liberadas aos poucos**: 15 missões aparecem como rumor conforme a história anda.
+- **Secundárias liberadas aos poucos**: 17 missões aparecem como rumor conforme a história anda.
 - **Mar de cima** (`src/99-zzzzz-mar.js`): 4 rios de viagem rápida nos dois sentidos, 18 bolhas de ar, Feira Parada com loja de 4 melhorias, Bosque de Algas, Redemoinho, Farol Virado, Barco das Seis e Dez, cardumes que fogem, arraias e o Sombrio.
 - **Save**: progresso do mar guardado; saves da 3.0 entram no passo certo da campanha.
 

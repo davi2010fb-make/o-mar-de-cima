@@ -38,3 +38,6 @@ As duas vão embutidas no `index.html`, a partir dos pacotes `@fontsource/forum`
 
 ## Android
 O aplicativo (`android/`) é uma janela WebView própria, sem biblioteca de terceiros declarada em `android/app/build.gradle`. O ícone é do projeto.
+
+## Trailer
+Trilha e efeitos do trailer compostos e sintetizados por código em `ferramentas/trailer/trilha.py`, sem amostras de terceiros. O tema é a canção de ninar original do jogo.
