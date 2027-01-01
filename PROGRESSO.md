@@ -71,6 +71,12 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 
 ![Rodada 4](docs/conteudo/rodada-4.jpg)
 
+## Pronto (versão 3.1): campanha em cinco atos e mar de cima
+- **Campanha** "Quem ergueu o mar": de 5 para 22 passos, em cinco atos. As quatro masmorras entram na história; cada âncora só parte depois que o lugar doente da região é curado. Detalhes em [docs/conteudo/campanha.md](docs/conteudo/campanha.md).
+- **Secundárias liberadas aos poucos**: 15 missões aparecem como rumor conforme a história anda.
+- **Mar de cima** (`src/99-zzzzz-mar.js`): 4 rios de viagem rápida nos dois sentidos, 18 bolhas de ar, Feira Parada com loja de 4 melhorias, Bosque de Algas, Redemoinho, Farol Virado, Barco das Seis e Dez, cardumes que fogem, arraias e o Sombrio.
+- **Save**: progresso do mar guardado; saves da 3.0 entram no passo certo da campanha.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
@@ -80,9 +86,11 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 - Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
 - Missões secundárias da Floresta de Coral e do Espelho de Sal ainda são curtas.
+- O Sombrio não pode ser vencido, só evitado. Dificuldade não medida com uma pessoa.
+- No Bosque de Algas uma folha pode passar na frente da câmera.
 
 ## Próximo passo
-Alongar as secundárias de Coral e Sal; depois, os pedidos antigos que ficaram para trás.
+Andar o caminho da campanha a pé com o robô; alongar as secundárias de Coral e Sal; missões secundárias no mar de cima.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

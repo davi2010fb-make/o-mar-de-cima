@@ -1,3 +1,12 @@
+## Versão 3.1: a campanha e o mar de cima
+
+- A história principal agora tem cinco atos e 22 passos, com as quatro masmorras dentro dela.
+- Missões secundárias aparecem aos poucos, como rumores, conforme a história anda.
+- O mar de cima ganhou vida: rios que levam você depressa entre as regiões, bolhas de ar, peixes, arraias e um predador.
+- Lugares novos lá em cima: Feira Parada, Bosque de Algas, Redemoinho, Farol Virado e o Barco das Seis e Dez.
+- Melhorias de nado na loja da Feira, trocadas por Lumes do Mar.
+- Saves antigos continuam valendo.
+
 ## Versão 3.0: Rodada 4
 
 - Chefes da história mais equilibrados: o primeiro ficou justo e os capitães ficaram mais fortes.
