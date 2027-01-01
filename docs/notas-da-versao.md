@@ -5,7 +5,7 @@
 - Chefe opcional novo, o Boca-de-Lampião, e um inimigo novo que desce do mar.
 - Correio dos Afogados, lugar novo para entrar, com cartas para separar e entregar.
 - Quatro missões.
-- Quatro interiores ganharam material e cor próprios, e a porta não tampa mais a câmera.
+- Quatro interiores ganharam material e cor próprios, e a porta tampa menos a câmera.
 
 ## Versão 2.8.1
 

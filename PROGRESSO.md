@@ -61,7 +61,7 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - **Chefe opcional Boca-de-Lampião**, fora dos interiores, chamado pela linha. **Inimigo** Anzol, que desce do mar e levanta quem passa embaixo.
 - **Correio dos Afogados**: interior novo, triagem de 5 cartas pelas pistas e entrega a 4 moradores.
 - **4 missões**: pesca, cozinha, o rei da poça e as cartas.
-- Moinho, Observatório, Casa da Fotógrafa e Estábulo com material e cor próprios. Luz dentro dos navios abertos. A porta some quando fica na frente da câmera.
+- Moinho, Observatório, Casa da Fotógrafa e Estábulo com material e cor próprios. Luz dentro dos navios abertos. A porta some quando fica na frente da câmera (no Correio ainda sobra uma peça na frente ao entrar).
 
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
