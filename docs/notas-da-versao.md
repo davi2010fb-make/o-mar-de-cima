@@ -1,3 +1,18 @@
+## Versão 4.0: A Tona
+
+- Região nova em cima do mar de cima: **A Tona**, com céu aberto, dia, pôr do sol e noite de estrelas. Nade até a última água, em cima da Feira Parada.
+- **Barco à vela** que você pilota, com vento de verdade. Contra o vento ele quase para, então cruze de lado.
+- **Torre dos Ventos**, a quinta masmorra, com chefe novo (Galo de Ferro) e o Leque dos Ventos, que dá um terceiro pulo.
+- **O Temporal**: uma tempestade parada. No olho dela, três para-raios que precisam ficar carregados ao mesmo tempo.
+- **Vovó Casco**: uma ilha que respira e mergulha. Depois da missão, ela leva você a qualquer lugar da Tona.
+- **Regata** de nove aros contra o relógio, com vela melhor de prêmio.
+- **Quartos de Ninar**: quatro caixas de brinquedo gigantes no fundo, cada uma com uma brincadeira diferente: móbile, tambor, bolinha e sombras. A primeira fica perto da praia.
+- O **Sombrio** agora pode ser vencido: volta depois do Farol Virado e tem seis olhos para fechar.
+- **Boca-de-Lampião** ganhou golpes novos: some no escuro e deixa só a luzinha, e a queda solta uma onda.
+- Itens novos: Leque dos Ventos, Luneta, Garrafa de Trovão, Caixinha de Música, Búzio da Vovó e três adornos.
+- **Sons**: golpes com mais peso, rajadas, pano da vela, casco na água, gaivotas, chuva, e música própria na Tona e na Torre.
+- O mar de cima não acaba mais antes da hora: você só cai depois de atravessar a superfície que aparece na tela.
+
 ## Versão 3.3: salas de chefe, navios acesos e a praia da queda
 
 - O Coração, a Lâmina e o Miolo ganharam paredes próprias: artérias e costelas, uma rua de sal com janelas acesas, anéis de tronco e raízes.

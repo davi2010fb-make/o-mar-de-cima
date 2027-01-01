@@ -22,14 +22,18 @@ Para instalar o APK, abra o arquivo baixado e permita a instalação de fontes d
 - Arpão para se puxar até aros, inimigos e baleias
 - Combate com sequência de golpes, aparo, esquiva que desacelera o tempo e quebra de postura
 - Campanha em cinco atos e 22 passos, com dois finais
-- Quatro masmorras, dez lugares menores para entrar e oito chefes
+- Cinco masmorras, catorze lugares menores para entrar e nove chefes
 - Mar de cima para explorar: rios de viagem rápida, Feira Parada, Bosque de Algas, Redemoinho e Farol Virado
-- Mais de vinte missões, que aparecem como rumores conforme a história anda
+- A Tona, em cima de tudo: barco à vela, céu aberto, uma tempestade parada e uma ilha que respira
+- Quatro Quartos de Ninar, cada um com um quebra-cabeça que só existe ali
+- Mais de trinta missões, que aparecem como rumores conforme a história anda
 - Pesca para cima, cozinha, coletas e trocas
 - Inventário com a Iúna em 3D: 5 armas que mudam o combate, 4 roupas, adornos, preparo de itens, atalhos e conjuntos
 - Mapa em relevo com névoa de exploração, marcas próprias, rota, filtros e minimapa opcional
 - Nove olhos-d'água para viajar entre regiões pelo oceano no céu
 - Três vagas de save e opções de imagem, câmera, teclas, controle, som e leitura
+
+![A Tona](docs/conteudo/tona.jpg)
 
 ![O mar de cima](docs/conteudo/mar-de-cima.jpg)
 

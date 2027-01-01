@@ -100,15 +100,23 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Custo das salas de chefe: até 122 chamadas e 205 mil triângulos na qualidade alta.
 - Notas: salas de chefe 8,5, praia 8, navios por dentro 8.
 
+## Pronto (versão 4.0): A Tona
+- Modelos em `blender/tona.py`. Código em `src/99-zzzzzzzz-tona.js` (região, barco, puzzles), `-ventos.js` (Torre e Galo), `-sombrio.js`, `-tona2.js` (Temporal, Vovó, regata) e `-quartos.js`.
+- Missões novas: `tona`, `ventos`, `temporal`, `vovo`, `regata`, `olhos` e `quartos`.
+- Mar de cima: a superfície desenhada fica plana perto da câmera e a saída do mar usa a mesma altura.
+- Sons medidos com analisador (pico, energia e faixa). Nada estoura. Ninguém ouviu ainda.
+- Robô: campanha inteira num save só com os dois finais (um em cada rodada), 19 trechos a pé, 42 testes de missão, saves antigos, todas as missões novas do começo ao fim, 14 pontos de subida para a Tona e botões ao acaso nos lugares novos.
+- Custo: Tona até 60 chamadas e 228 mil triângulos na qualidade alta; quartos até 26 chamadas.
+- Notas: Tona 8,5, Torre 8, Temporal 8,5, Vovó Casco 8,5, regata 8, quartos 8,5, Sombrio 8, sons 8 (sem ouvir).
+
 ### Defeitos conhecidos
-- Moinho, Estábulo, Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
-- Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
-- O Sombrio não pode ser vencido, só evitado. Dificuldade não medida com uma pessoa.
+- Dificuldade das lutas e dos quebra-cabeças novos não medida com uma pessoa.
+- As paredes dos Quartos de Ninar ainda parecem pedra, não quarto de criança.
 - Os testes antigos `u3` e `u4` pulam a campanha e por isso não chegam mais aos chefes; `camp.py` cobre essas lutas.
 
 ## Próximo passo
-Versão 3.4: madeira própria para Moinho, Estábulo, Casa da Fotógrafa e Observatório; fraqueza para o Sombrio; rever a luta do Boca-de-Lampião.
+Ouvir a opinião sobre a 4.0 e ajustar. Depois: papel de parede nos Quartos de Ninar, mais vida na Tona (criaturas e gente) e as partes que faltam dos pedidos antigos.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

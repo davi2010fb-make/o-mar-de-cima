@@ -1,0 +1,11 @@
+# mede cada efeito: pico, energia e onde está o som, e se a mistura estoura
+from playwright.sync_api import sync_playwright
+from camp import *
+import json
+with abre(480,270,0) as g:
+    er=[]; g.on('pageerror',lambda e:er.append(str(e)[:300])); ev=g.evaluate
+    g.add_init_script("""(()=>{const AC=window.AudioContext,O=AudioNode.prototype.connect;window.AN=null;AudioNode.prototype.connect=function(d,...a){if(d instanceof AudioDestinationNode&&!window.AN){window.AN=this.context.createAnalyser();AN.fftSize=8192;AN.smoothingTimeConstant=0;O.call(this,AN);}return O.call(this,d,...a)}})()"""); g.reload(); g.wait_for_function('window.PRONTO',timeout=120000)
+    prep(g); ev("()=>{J.Som.on();document.dispatchEvent(new Event('pointerdown'))}"); g.wait_for_timeout(800); print('ctx',ev("[!!window.AN,AN&&AN.context.state,AN&&AN.context.sampleRate]"))
+    print(ev("""async()=>{const R={},S=J.Som,B=new Float32Array(8192),F=new Float32Array(4096),esp=ms=>new Promise(r=>setTimeout(r,ms));const mede=async(n,f,ms=500)=>{await esp(250);f();let pk=0,en=0,k=0,cen=0,cw=0;const t0=performance.now();while(performance.now()-t0<ms){AN.getFloatTimeDomainData(B);let m=0,e=0;for(const v of B){m=Math.max(m,Math.abs(v));e+=v*v}pk=Math.max(pk,m);en=Math.max(en,Math.sqrt(e/B.length));AN.getFloatFrequencyData(F);for(let i=2;i<4096;i++){const a=10**(F[i]/20);cen+=a*i*AN.context.sampleRate/8192;cw+=a}await esp(40)}R[n]=[+pk.toFixed(2),+en.toFixed(3),Math.round(cen/cw)]};
+      await mede('silencio',()=>{});await mede('rajada',()=>S.rajada(1),800);await mede('pano',()=>S.pano(1));await mede('galo',()=>S.galo(),1700);await mede('acerto leve',()=>S.acerto(0));await mede('acerto forte',()=>S.acerto(1),700);await mede('metal',()=>S.metal());await mede('boom',()=>S.boom(),900);await mede('tudo junto',()=>{S.boom();S.acerto(1);S.rajada(1);S.galo();S.metal();S.quebra()},1500);return R}"""))
+    print(entra(g,'tona')); ev("()=>{for(let i=0;i<60;i++)J.passoJogo(.016)}"); print(ev("""async()=>{const B=new Float32Array(8192),esp=ms=>new Promise(r=>setTimeout(r,ms));let pk=0,en=0,n=0;for(let i=0;i<200;i++){J.passoJogo(.033);AN.getFloatTimeDomainData(B);let m=0,e=0;for(const v of B){m=Math.max(m,Math.abs(v));e+=v*v}pk=Math.max(pk,m);en+=Math.sqrt(e/8192);n++;await esp(33)}return ['Tona parada',pk.toFixed(2),(en/n).toFixed(4)]}""")); print(er)
