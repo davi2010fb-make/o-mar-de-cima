@@ -35,6 +35,8 @@ Para instalar o APK, abra o arquivo baixado e permita a instalação de fontes d
 
 ![A Tona](docs/conteudo/tona.jpg)
 
+![Quartos de Ninar](docs/conteudo/quartos.jpg)
+
 ![O mar de cima](docs/conteudo/mar-de-cima.jpg)
 
 Lista completa do que mudou: [notas da versão](docs/notas-da-versao.md). Andamento: [PROGRESSO.md](PROGRESSO.md).

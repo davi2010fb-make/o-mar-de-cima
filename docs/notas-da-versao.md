@@ -1,3 +1,10 @@
+## Versão 4.0.1: quartos de verdade e gente no mar
+
+- Os Quartos de Ninar ganharam papel de parede, rodapé, assoalho limpo e brinquedos gigantes: urso, blocos de letra e giz.
+- Os brinquedos só aparecem depois que a brincadeira é resolvida. Na bolinha, cair volta ao começo do corredor, não ao começo de tudo.
+- A Tona tem gaivotas, peixes-voadores que saltam ao lado do barco (às vezes um cai dentro) e dois marinheiros velejando depois que o vento volta.
+- Missão nova, só de noite: **O barco sem dono**. Siga a luz de longe, sem assustar.
+
 ## Versão 4.0: A Tona
 
 - Região nova em cima do mar de cima: **A Tona**, com céu aberto, dia, pôr do sol e noite de estrelas. Nade até a última água, em cima da Feira Parada.

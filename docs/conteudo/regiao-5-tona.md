@@ -12,6 +12,7 @@ O lado de cima do mar. Gente que ficou presa sem vento por quinze anos, porque M
 | Torre dos Ventos | Masmorra, pandorgas e o Galo de Ferro | Leque dos Ventos, crista |
 | O Temporal | Três para-raios carregados ao mesmo tempo | Garrafa de Trovão |
 | Vovó Casco | Cinco cracas que só abrem molhadas | Búzio da Vovó (viagem rápida) |
+| O barco sem dono (noite) | Seguir uma luz de longe sem assustar | Âncora de Bolso |
 | Regata | Nove aros em 80 segundos | Vela de Pena |
 
 # Quartos de Ninar

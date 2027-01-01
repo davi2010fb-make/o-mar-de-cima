@@ -109,14 +109,19 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Custo: Tona até 60 chamadas e 228 mil triângulos na qualidade alta; quartos até 26 chamadas.
 - Notas: Tona 8,5, Torre 8, Temporal 8,5, Vovó Casco 8,5, regata 8, quartos 8,5, Sombrio 8, sons 8 (sem ouvir).
 
+## Pronto (versão 4.0.1): quartos e vida na Tona
+- Papel de parede desenhado em código em `src/99-zzzzzzzzzzzz-quartos.js`; bichos, marinheiros e a missão `guia` em `-vida.js`.
+- Robô: campanha inteira, missões da Tona, quatro quartos, saves antigos e botões ao acaso, sem erro.
+- Custo: quartos até 80 chamadas e 176 mil triângulos na qualidade alta; Tona até 60 chamadas na média.
+- Notas: quartos 9, vida na Tona 8,5, O barco sem dono 8,5.
+
 ### Defeitos conhecidos
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 - Dificuldade das lutas e dos quebra-cabeças novos não medida com uma pessoa.
-- As paredes dos Quartos de Ninar ainda parecem pedra, não quarto de criança.
 - Os testes antigos `u3` e `u4` pulam a campanha e por isso não chegam mais aos chefes; `camp.py` cobre essas lutas.
 
 ## Próximo passo
-Ouvir a opinião sobre a 4.0 e ajustar. Depois: papel de parede nos Quartos de Ninar, mais vida na Tona (criaturas e gente) e as partes que faltam dos pedidos antigos.
+Ouvir a opinião sobre a 4.0 e ajustar. Depois: as partes que faltam dos pedidos antigos.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.
