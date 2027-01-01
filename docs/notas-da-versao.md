@@ -1,3 +1,11 @@
+## Versão 4.0.2: cada bicho com a sua voz
+
+- Os rugidos dos chefes e do Sombrio agora mudam conforme o corpo: casca, escama, geleia, corda, ferro oco ou água. Antes eram todos iguais.
+- O som de puzzle resolvido tem quatro variações e ganhou viola.
+- Os Quartos de Ninar têm relógio, madeira estalando e a canção em caixinha de música.
+- Os passos mudam nos lugares novos: madeira no porto, pedra na ilhota do Temporal, mato na Vovó Casco.
+- A Vovó Casco respira alto quando você está perto.
+
 ## Versão 4.0.1: quartos de verdade e gente no mar
 
 - Os Quartos de Ninar ganharam papel de parede, rodapé, assoalho limpo e brinquedos gigantes: urso, blocos de letra e giz.

@@ -115,6 +115,11 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Custo: quartos até 80 chamadas e 176 mil triângulos na qualidade alta; Tona até 60 chamadas na média.
 - Notas: quartos 9, vida na Tona 8,5, O barco sem dono 8,5.
 
+## Pronto (versão 4.0.2): revisão dos sons
+- Rugido por matéria do corpo (`GARG`), variações de acerto, ambiente e música dos quartos, piso certo nos lugares fechados e na Tona.
+- Medido com analisador (`ferramentas/testes/som5.py`): picos entre 0,46 e 0,63, sem estourar. Ninguém ouviu ainda.
+- Nota: 8 (sem ouvir).
+
 ### Defeitos conhecidos
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 - Dificuldade das lutas e dos quebra-cabeças novos não medida com uma pessoa.
