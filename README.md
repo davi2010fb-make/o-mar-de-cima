@@ -4,6 +4,8 @@
 
 Jogo 3D original de ação e aventura em mundo aberto, em português. O oceano subiu e virou céu, preso por três correntes gigantes. Você é Iúna, a quem a gravidade obedece, e precisa descobrir quem ergueu o mar.
 
+[![Assista ao trailer](imagens/trailer.jpg)](../../releases/download/trailer/trailer-o-mar-de-cima.mp4)
+
 ## Baixar
 
 **[Baixar o APK para Android](../../releases/latest/download/O-Mar-de-Cima.apk)** (Android 8 ou mais novo)
@@ -19,11 +21,19 @@ Para instalar o APK, abra o arquivo baixado e permita a instalação de fontes d
 - Virar a gravidade a qualquer momento: cair para cima, andar embaixo das ilhas suspensas e nadar no céu
 - Arpão para se puxar até aros, inimigos e baleias
 - Combate com sequência de golpes, aparo, esquiva que desacelera o tempo e quebra de postura
-- Quatro regiões, quatro lutas contra chefes, páginas de diário e dois finais
+- Campanha em cinco atos e 22 passos, com dois finais
+- Quatro masmorras, dez lugares menores para entrar e oito chefes
+- Mar de cima para explorar: rios de viagem rápida, Feira Parada, Bosque de Algas, Redemoinho e Farol Virado
+- Mais de vinte missões, que aparecem como rumores conforme a história anda
+- Pesca para cima, cozinha, coletas e trocas
 - Inventário com a Iúna em 3D: 5 armas que mudam o combate, 4 roupas, adornos, preparo de itens, atalhos e conjuntos
 - Mapa em relevo com névoa de exploração, marcas próprias, rota, filtros e minimapa opcional
 - Nove olhos-d'água para viajar entre regiões pelo oceano no céu
 - Três vagas de save e opções de imagem, câmera, teclas, controle, som e leitura
+
+![O mar de cima](docs/conteudo/mar-de-cima.jpg)
+
+Lista completa do que mudou: [notas da versão](docs/notas-da-versao.md). Andamento: [PROGRESSO.md](PROGRESSO.md).
 
 ## Controles
 
