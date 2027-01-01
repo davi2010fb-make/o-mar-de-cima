@@ -48,15 +48,24 @@ Detalhes em [docs/conteudo/regiao-3-sal.md](docs/conteudo/regiao-3-sal.md).
 - **Missões**: 1 principal (O que a lembrança muda, com escolha) e 3 secundárias.
 - **Inimigos**: garça de vidro, estalo e boneco de sal. **Itens**: 9.
 
+## Pronto (versão 2.8): Rodada 3, Prado das Quilhas
+Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
+- **Masmorra As Raízes**: 7 salas de pratos e contrapesos. De pé você empurra o prato para baixo; de cabeça para baixo, para cima. Chefe **A Cepa** em 3 fases, lutada também no teto.
+- **Interiores menores**: Moinho Velho (subir por rodas em movimento) e Estábulo (chegar perto sem assustar).
+- **Missões**: 1 principal (O peso de ficar, com escolha) e 3 secundárias, uma delas uma corrida contra o tempo.
+- **Inimigos**: toupeira-broca, besouro de pedra e mariposa de seiva. **Itens**: 8.
+- **Câmera**: dentro dos interiores ela não entra mais no corpo do chefe nem sai das paredes. Clarão ao acertar chefes ficou mais fraco.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
-- O Coração (Pulmão) e A Lâmina (Salina) são salas grandes e pouco variadas nas paredes.
-- Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
+- As salas dos três chefes novos são grandes e pouco variadas nas paredes.
+- Moinho, Estábulo, Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
+- A entrada das Raízes fica escura contra a luz.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 
 ## Próximo passo
-**Rodada 3, continuação**: Prado das Quilhas com As Raízes (peso, correntes e contrapesos). Depois o que falta nos Navios. Por fim, Rodada 4.
+**Rodada 3, fim**: o que falta no Cemitério de Navios. Depois, **Rodada 4**: acabamento, dificuldade, desempenho e campanha inteira.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

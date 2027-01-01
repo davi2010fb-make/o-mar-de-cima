@@ -1,3 +1,11 @@
+## Versão 2.8: Prado das Quilhas
+
+- Masmorra nova, As Raízes: pratos, correntes e contrapesos embaixo da vila.
+- Chefe novo, A Cepa, que você enfrenta também no teto.
+- Moinho Velho e Estábulo, dois lugares menores para entrar.
+- Quatro missões, três inimigos e oito itens. Uma das missões é uma corrida.
+- Câmera melhor nas lutas dentro dos interiores.
+
 ## Versão 2.7: Espelho de Sal
 
 - Masmorra nova, A Salina do Avesso: atravesse espelhos e mude o reflexo para mudar o chão.
