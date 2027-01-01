@@ -101,6 +101,7 @@ function vlGesto(n, dt) {
 }
 const vlF = (q2, a, ...r) => P.etapa === 3 && P.final ? [[dito(q2, ...a[P.final === 'solta' ? 0 : 1])]] : [r];
 function falaQuirino() {
+  if (entregaCarta('Quirino')) return;
   const Q = (...l) => dito('Quirino', ...l), I0 = (...l) => dito('Iúna', ...l), f = F('teimosa');
   if (f.n === 7 && !f.fim) return UI.conversa([...Q('Segura. Olha só. Reclama, mas segura.', 'Achei que ia chorar. Era sal.'), ...I0('Ela ainda puxa para cima.'), ...Q('Puxa. Deixa puxar. Botei uma argola no mastro: de longe, seu gancho alcança. De perto o casco tampa.', 'Lá do convés dá para chegar em cima da ilha solta. Tem uma luzinha ali que eu olho há quinze anos.')], () => { f.on = 1; poeItem('cabo', 2); poeItem('lona', 2); terminaMis('teimosa', 'a Teimosa agora leva você até a ilha'); ajeitaVila(); });
   if (!f.on && !f.fim) return UI.conversa([...Q('Segura aquele barco! Com a mão não. Com esse gancho aí!', 'É a Teimosa. Quinze anos encalhada no meu quintal. Semana passada começou a boiar. No ar.'), ...I0('Para onde ela quer ir?'), ...Q('Para cima. O mar está chegando perto, e madeira sente antes da gente.', 'Soltaram três espias. Acerte a argola na ponta de cada uma, que eu dou o nó embaixo.')], () => { comecaMis('teimosa'); UI.dica(`Olhe para cima e use ${tecla('arpao')} nas argolas das cordas.`); });
@@ -108,6 +109,7 @@ function falaQuirino() {
   const [roda] = vlF('Quirino', [['Joguei a rede para baixo hoje. Tinha esquecido como o mar é pesado.'], ['Continua lá em cima, não é? Pois eu continuo pescando para cima.']], Q('Peguei um peixe deste tamanho. Deste. Está bem, deste.'), Q('Antes eu jogava a rede para baixo e puxava. Agora jogo para cima e saio da frente.'), ehNoite() ? Q('De noite as grandes passam em cima do telhado. Nenhuma paga pousada.') : Q('A Teimosa balança quando o mar desce. É melhor que tabela de maré.')); proseia('q2', [], roda);
 }
 function falaDita() {
+  if (entregaCarta('Dita')) return;
   const D = (...l) => dito('Dita', ...l), v = vd(), [roda] = vlF('Dita', [['Agora é areia molhada. Estou felicíssima. Não espalha.'], ['Parou de cair areia. Fui dormir às oito. Não sei o que fazer com tanta noite.']], D('Levanta o pé. O outro. Agora pode pisar.'), D('Areia do chão eu aceito. Areia que cai de cima é desaforo.'), ehNoite() ? D('Varro de noite porque de dia vocês pisam.') : D('A banca é ali. Deixe o que não usa, leve o que falta. E limpe a bota.'));
   proseia('d1', [['dChuva', !!v.chuvas, D('Choveu porcaria do mar e você saiu catando? Muito bem. Menos para eu varrer.')], ['dArca', !!v.arca, D('Aquele estrondo na trilha. Se tivesse caído na minha porta, eu devolvia.')], ['d0', 1, D('Você é a que caiu. Vi o buraco. Quem cai, varre.', 'Está bem, hoje não. Hoje você senta. Mas não aí, que eu acabei de varrer.')]], roda);
 }
@@ -119,6 +121,7 @@ function falaMirta() {
   const [roda] = vlF('Mirta', [['Tirei a poeira dos remos. Agora dá para usar. Olha que coisa.'], ['Passei óleo nos remos. Um dia vocês duas cansam, e alguém vai ter que remar.']], M0('Um remo por pessoa. Passo óleo toda semana. Remo seco racha, e aí a pessoa volta e não tem como remar.'), M0('De dia eu não olho para cima. De dia ele é problema de vocês.')); proseia('m2', uni, roda);
 }
 function falaNilo() {
+  if (entregaCarta('Nilo')) return;
   const N = (...l) => dito('Nilo', ...l), I0 = (...l) => dito('Iúna', ...l), f = F('pegadas');
   if (f.p3 && !f.fim) return UI.conversa([...I0('Vi. Anda descalça, devagar. Como quem não quer acordar ninguém.'), ...N('E ela viu você?'), ...I0('Parou do lado do meu pé.'), ...N('De quem é?'), ...I0('...', 'Não sei.'), ...N('Posso deixar uma luz lá? Virada para o lado dela?', 'Toma. Baltazar me deu para eu aprender a cuidar de alguma coisa. Acho que era para isso.')], () => { P.soroM++; P.soro = P.soroM; UI.dica('Nilo deu a você um frasco de soro: agora cabe uma dose a mais.'); terminaMis('pegadas', 'há uma luz do lado de baixo do pórtico'); ajeitaVila(); });
   if (P.etapa < 1) return proseia('n0', [], [N('Você caiu mesmo? De lá? E o chão estava onde você achou que estava?', 'O Baltazar está no fogo, olhando para cá. Ele acha que eu não vejo.'), N('É verdade que lá em cima o mar fica embaixo?')]);

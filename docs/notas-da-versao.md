@@ -1,3 +1,12 @@
+## Versão 2.9: pesca, cozinha e correio
+
+- Pesque para cima: cinco pesqueiros e seis peixes, um deles só de noite.
+- Cozinhe cinco pratos, cada um com um efeito de cinco minutos.
+- Chefe opcional novo, o Boca-de-Lampião, e um inimigo novo que desce do mar.
+- Correio dos Afogados, lugar novo para entrar, com cartas para separar e entregar.
+- Quatro missões.
+- Quatro interiores ganharam material e cor próprios, e a porta não tampa mais a câmera.
+
 ## Versão 2.8.1
 
 - Chefes mais nítidos nas qualidades baixa e média.

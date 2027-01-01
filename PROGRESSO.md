@@ -56,6 +56,13 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - **Inimigos**: toupeira-broca, besouro de pedra e mariposa de seiva. **Itens**: 8.
 - **Câmera**: dentro dos interiores ela não entra mais no corpo do chefe nem sai das paredes. Clarão ao acertar chefes ficou mais fraco.
 
+## Pronto (versão 2.9): Rodada 3, fim do Cemitério de Navios
+- **Pesca para cima**: 5 pesqueiros, 6 peixes, um deles só de noite. **Cozinha**: 4 panelas, 5 pratos com efeito de 5 minutos.
+- **Chefe opcional Boca-de-Lampião**, fora dos interiores, chamado pela linha. **Inimigo** Anzol, que desce do mar e levanta quem passa embaixo.
+- **Correio dos Afogados**: interior novo, triagem de 5 cartas pelas pistas e entrega a 4 moradores.
+- **4 missões**: pesca, cozinha, o rei da poça e as cartas.
+- Moinho, Observatório, Casa da Fotógrafa e Estábulo com material e cor próprios. Luz dentro dos navios abertos. A porta some quando fica na frente da câmera.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
@@ -63,9 +70,11 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Moinho, Estábulo, Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
 - A entrada das Raízes fica escura contra a luz.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
+- O casco dos navios abertos ainda é escuro do lado de fora, visto de perto; não dá para andar dentro deles.
+- Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
 
 ## Próximo passo
-**Rodada 3, fim**: o que falta no Cemitério de Navios. Depois, **Rodada 4**: acabamento, dificuldade, desempenho e campanha inteira.
+Rodada 4: acabamento, equilíbrio, desempenho e a campanha inteira.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.
