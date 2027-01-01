@@ -1,0 +1,103 @@
+# 4.0: A Tona. Barco à vela, balsas, gente, torre dos ventos, masmorra e o Galo de Ferro
+from lib import *
+import gente as G
+CASCA='#6b4c33'; CLARO='#a88456'; OURO='#d8a24a'; FERRO='#4a4e54'; LAT='#b98a48'; VELA='#e6d8b8'; VERM='#c8553a'; AZUL='#3f7f92'
+S=math.sin; C=math.cos
+def lant(m,p,e=1): m.torno([(.05*e,-.16*e),(.12*e,-.12*e),(.13*e,.1*e),(.04*e,.2*e)],LAT,BRONZE,pos=p,seg=9); m.eli((.085*e,.1*e,.085*e),p,'#ffc070',GLOW(1.3),sub=2)
+def casco(m,L=3.4,W=1.25,H=.95,cor=CASCA,f=AZUL):
+    N=13; A=[]
+    for i in range(N):
+        t=-1+2*i/(N-1); w=W*(1-abs(t)**2.6)**.6 if t>0 else W*(1-.5*abs(t)**3); A.append((t*L,w,.16*t*t+(.34*max(0,t)**3)))
+    for k in range(6):
+        u=k/5; m.tubo([(w*S(u*1.45),y+H*(1-C(u*1.45))*1.05-.35,z) for z,w,y in A],[.1]*N,(f if k>=4 else cor),MAD,5); m.tubo([(-w*S(u*1.45),y+H*(1-C(u*1.45))*1.05-.35,z) for z,w,y in A],[.1]*N,(f if k>=4 else cor),MAD,5)
+    for z in(-2.2,-1.2,-.2,.8,1.8): m.box((W*1.55*(1-.12*abs(z/2)),.07,.94),(0,-.02,z),CLARO,MAD,bev=.015)
+    m.box((W*1.5,.1,.42),(0,.38,-1.9),CLARO,MAD); m.box((W*1.5,.1,.36),(0,.38,.9),CLARO,MAD); m.box((W*1.05,.95,.1),(0,.22,-L+.06),cor,MAD,bev=.03)
+def tudo():
+    Q=random.Random(40)
+    m=Modelo('veleiro',1.2,.5); casco(m); m.tubo([(0,-.2,.75),(0,2.6,.72),(0,5.3,.66)],[.11,.09,.05],CLARO,MAD,8); m.tubo([(0,.5,3.1),(0,.9,4.3)],[.07,.04],CLARO,MAD,6); m.tubo([(0,5.2,.66),(0,2.9,2.5),(0,.85,4.2)],.012,'#b9a27a',PALHA,4); m.tubo([(0,5.2,.66),(0,2.6,-1.5),(0,.7,-3.3)],.012,'#b9a27a',PALHA,4); lant(m,(0,1.05,-3.25),1.3); m.tubo([(0,.5,-3.3),(0,.85,-3.3)],.03,FERRO,ACO,5)
+    m.torno([(.2,0),(.22,.2),(.2,.42),(0,.43)],CASCA,MAD,pos=(.55,.02,2.0),seg=12); m.tubo([(-.5+.22*C(a),.08+.02*a,2.1+.22*S(a)) for a in[i*.6 for i in range(24)]],.03,'#b9a27a',PALHA,5)
+    m.p('vela',(0,1.2,.7)); m.tubo([(0,1.2,.6),(0,1.25,-2.6)],.05,CLARO,MAD,6)
+    L=7
+    for k in range(6):
+        y0=1.34+k*.62; y1=y0+.63; 
+        for j_ in range(L):
+            def q(t,y): w=3.15*(1-(y-1.34)/4.05)**.9; return (.52*S(t*math.pi)*(1-abs((y-1.34)/3.9-.4)*.8),y,.55-t*w)
+            a,b,c_,d=q(j_/L,y0),q((j_+1)/L,y0),q((j_+1)/L,y1),q(j_/L,y1); zc=(a[2]+b[2])/2; xc=(a[0]+b[0]+c_[0]+d[0])/4; an=math.degrees(math.atan2(b[0]-a[0],-(b[2]-a[2]))); 
+            m.poli([(-(a[2]-zc)*1.02,y0),(-(b[2]-zc)*1.02,y0),(-(c_[2]-zc)*1.02,y1),(-(d[2]-zc)*1.02,y1)],.05,VERM if k in(1,2) else VELA,PANO,pos=(xc,0,zc),rot=(0,90-an,0))
+    m.p('leme',(0,.3,-3.45)); m.box((.07,1.1,.5),(0,-.1,-3.72),CASCA,MAD); m.tubo([(0,.62,-3.5),(0,.68,-2.5)],[.045,.03],CLARO,MAD,6); exporta(m)
+    for k in(0,1):
+        m=Modelo('balsa_t%d'%k,2.5,.5); w,d=(11,8) if k==0 else (7,7); n=int(d/.62)
+        for i in range(n): z=-d/2+.31+i*d/n; m.box((w-Q.uniform(0,.5),.12,d/n-.05),(Q.uniform(-.12,.12),.0+Q.uniform(-.015,.015),z),Q.choice((CLARO,'#8f6c46','#9c7a50')),MAD,bev=.02)
+        for x in(-w*.38,0,w*.38): m.tubo([(x,-.2,-d/2),(x,-.2,d/2)],.14,CASCA,MAD,7)
+        for x in(-w*.4,w*.4):
+            for z in(-d*.34,0,d*.34): m.torno([(.3,-.55),(.38,0),(.3,.55)],'#5f8f9a' if Q.random()<.5 else '#8a5a3a',MAD,pos=(x,-.5,z),rot=(90,0,0),seg=12)
+        for x in(-w/2+.2,w/2-.2):
+            for z in(-d/2+.2,d/2-.2): m.tubo([(x,-.5,z),(x,1.0,z)],[.1,.08],CASCA,MAD,7); m.tubo([(x-.1,.8,z),(x+.1,.86,z)],.05,'#b9a27a',PALHA,5)
+        m.c('b',0,0,w/2,d/2,0,-.9,.06); exporta(m)
+    m=Modelo('casa_t',2.5,.5); m.box((3.6,2.3,2.9),(0,1.15,0),AZUL,MAD,bev=.04); [m.box((3.66,.06,2.96),(0,.35+i*.42,0),CASCA,MAD,bev=.01) for i in range(5)]
+    for i in range(9): x=-2.1+i*.525; m.tubo([(x,2.25,1.9),(x,2.95,.9),(x,3.3,0),(x,2.95,-.9),(x,2.25,-1.9)],[.27]*5,(VELA,VERM)[i%2],PANO,4)
+    m.box((.95,1.8,.1),(-.7,.9,1.48),CLARO,MAD,bev=.03); m.box((.8,.7,.08),(.85,1.35,1.48),'#ffc778',GLOW(.9),bev=.02); m.box((.06,.75,.1),(.85,1.35,1.5),CASCA,MAD); m.box((.85,.06,.1),(.85,1.35,1.5),CASCA,MAD); lant(m,(-1.5,1.9,1.62),1.1); m.c('b',0,0,1.85,1.5,0,0,3.1); exporta(m)
+    m=Modelo('mastros_t',3,.5)
+    for i,(x,z,h) in enumerate(((0,0,17),(3.4,1.2,11),(-2.6,3.0,6.4))):
+        m.tubo([(x,-3,z),(x+.2,h*.5,z),(x,h,z)],[.34,.27,.14],CASCA,MAD,9); m.c('c',x,z,.3,-3,h)
+        for y,r in(((3.2,1.5),(9.2,1.4),(15,1.5)) if i==0 else ((6.2,1.5),) if i==1 else ((2.0,1.5),)): m.torno([(r,0),(r,.14),(.1,.16)],CLARO,MAD,pos=(x,y,z),seg=14); m.torno([(.3,-.6),(r*.95,0)],CASCA,MAD,pos=(x,y,z),seg=10,fecha=False); m.c('c',x,z,r,y-.3,y+.16)
+    m.tubo([(0,16.5,0),(3.4,10.8,1.2)],.03,'#b9a27a',PALHA,4); m.tubo([(0,12,0),(-2.6,6.2,3)],.03,'#b9a27a',PALHA,4)
+    for i in range(6): m.tubo([(-1.9+.1*i,7.2+i*.7,0),(1.9-.1*i,7.2+i*.7,0)],.25,(VELA,'#cbb890')[i%2],PANO,4)
+    lant(m,(1.1,16,0),1.6); m.tubo([(0,16.4,0),(1.1,16.3,0)],.05,CASCA,MAD,5); exporta(m)
+    m=Modelo('boia_t',1,.5); m.torno([(.1,-.9),(1.0,-.5),(1.15,.05),(.9,.4),(.3,.5)],VERM,(.5,.4,0,.4),seg=20); [m.tubo([(C(a)*.75,.35,S(a)*.75),(C(a)*.3,2.6,S(a)*.3)],.05,FERRO,ACO,5) for a in(0,1.57,3.14,4.71)]; m.torno([(.36,2.55),(.3,2.7),(.05,2.95)],FERRO,ACO,seg=10); m.eli((.16,.2,.16),(0,3.1,0),'#7df0ff',GLOW(1.2),sub=2)
+    m.p('sino',(0,2.5,0)); m.torno([(.44,1.72),(.34,1.95),(.24,2.25),(.1,2.42),(0,2.45)],LAT,BRONZE,seg=16,esp=.03); m.eli((.09,.12,.09),(0,1.72,0),FERRO,ACO,sub=2); exporta(m)
+    m=Modelo('cantora_t',4,.5); c=grad('#142630','#3c5a68',-2,4); m.funde([m.eli((6.2,3.9,15),(0,-.9,0),c,(.5,0,.02,.5),sub=4),m.eli((5,3.0,8),(0,-1,-11),c,(.5,0,.02,.5),sub=3),m.eli((4.6,3.3,7),(0,-.7,11),c,(.5,0,.02,.5),sub=3)],.5,5200,2)
+    for s in(-1,1): m.eli((.28,.34,.2),(s*4.2,.5,14.6),'#101820',OLHO,sub=2); m.poli([(0,0),(s*6.5,-2.5),(s*8,-5),(s*2,-4)][::s],.3,'#1d3a4c',(.5,0,0,.4),pos=(s*4.6,-.4,5),rot=(70,0,0))
+    m.torno([(4.6,2.62),(4.2,3.02),(0,3.3)],'#7a6a44',(.9,0,0,.8),seg=26,ell=1.9)
+    for i in range(46): a=Q.uniform(0,TAU); r=Q.uniform(.4,1)**.5; x,z=C(a)*4*r,S(a)*7.6*r; h=Q.uniform(.3,.9); m.tubo([(x,2.9,z),(x+Q.uniform(-.2,.2),3.0+h,z+Q.uniform(-.2,.2))],[.06,.01],Q.choice(('#6fae5a','#8fc070','#4f8a50')),PALHA,4); Q.random()<.4 and m.eli((.11,.09,.11),(x,3.05+h,z),Q.choice(('#ffb0c8','#ffd890','#e8f0ff')),PANO,sub=1)
+    for x,z,h in((2.2,-4,3.6),(-2,3.6,4.4)): m.tubo([(x,2.8,z),(x+.3,3+h*.5,z),(x-.1,3+h,z+.2)],[.24,.16,.08],CASCA,MAD,7); [m.eli((Q.uniform(.8,1.2),Q.uniform(.5,.8),Q.uniform(.8,1.2)),(x+Q.uniform(-.9,.9),3+h+Q.uniform(-.3,.6),z+Q.uniform(-.9,.9)),Q.choice(('#5f9a58','#7ab068')),PALHA,sub=2) for _ in range(5)]
+    m.torno([(.9,2.9),(.75,3.35),(.45,3.4),(.4,3.1)],'#2a4a5c',(.5,0,0,.5),pos=(0,0,9.2),seg=14); [m.c('c',0,z,r,-3,t) for z,r,t in((0,4.3,3.12),(4.6,3.7,3.06),(-4.6,3.7,3.06),(8.6,3.4,2.7),(-8.6,3.2,1.9),(12.6,2.6,2.0),(-12.8,2.2,1.0))]; exporta(m)
+    m=Modelo('torre_v',5,.5)
+    for i in range(7): r=6.4-i*.55; m.torno([(r,i*5-3),(r-.3,i*5+1.6),(r-.45,i*5+2)],('#cfc6b4','#7f9aa4')[i%2],PEDRA,seg=22,fecha=False); m.torno([(r+.15,i*5+1.7),(r+.2,i*5+2),(r-.5,i*5+2.1)],CASCA,MAD,seg=22)
+    for i in range(10): a=i*TAU/10; m.tubo([(C(a)*6.6,-3,S(a)*6.6),(C(a)*3.1,31,S(a)*3.1)],[.3,.16],CASCA,MAD,6)
+    m.torno([(3.6,31),(3.9,31.6),(0,35.5)],VERM,MAD,seg=18); m.box((3,4,1.4),(0,1.8,6.4),'#cfc6b4',PEDRA,bev=.08); m.box((4.6,.3,3.6),(0,-.1,8.2),CLARO,MAD); m.c('c',0,0,6.5,-3,36); m.c('b',0,9,3.4,2.4,0,-1,.06); m.box((6.8,.16,4.8),(0,-.02,9),CLARO,MAD); [lant(m,(s*1.9,3,7.3),1.6) for s in(-1,1)]
+    for i in range(12): a=i*2.1; y=6+i*2; r=6.1-y*.11; m.box((.7,1.1,.3),(C(a)*r,y,S(a)*r),'#ffcf80',GLOW(.9),rot=(0,90-math.degrees(a),0))
+    m.p('pas',(0,26,5.2)); m.eli((.9,.9,.7),(0,26,5.6),LAT,BRONZE,sub=3)
+    for k in range(6):
+        a=k*TAU/6; m.tubo([(0,26,5.5),(C(a)*9.5,26+S(a)*9.5,5.6)],[.2,.08],CASCA,MAD,6)
+        for j in range(5): r=2.6+j*1.5; m.tubo([(C(a)*r,26+S(a)*r,5.6),(C(a)*r-S(a)*(1.9+j*.16),26+S(a)*r+C(a)*(1.9+j*.16),5.95)],.5,(VELA,VERM)[k%2],PANO,4)
+    exporta(m)
+    m=Modelo('pedra_t',2,.5); m.funde([m.eli((Q.uniform(1.6,2.8),Q.uniform(1.8,4.4),Q.uniform(1.6,2.6)),(Q.uniform(-2.4,2.4),Q.uniform(-.6,.4),Q.uniform(-2.2,2.2)),grad('#2c363e','#8f9c9e',-1,4),PEDRA,sub=3) for _ in range(6)],.34,1500,1); [m.torno([(.12,0),(.02,.3)],'#e8e0d0',BARRO,pos=(Q.uniform(-3,3),.2,Q.uniform(-3,3)),seg=6) for _ in range(14)]; m.c('c',0,0,3.6,-3,2.6); exporta(m)
+    m=Modelo('pedra_p',2,.5); m.funde([m.torno([(4.4,-3),(4.1,0),(3.7,1.9),(3.5,2.5),(0,2.6)],grad('#2c363e','#9aa6a6',-1,2.8),PEDRA,seg=26,ond=.16,nond=7)]+[m.eli((1.5,1.3,1.4),(C(a)*3.7,-.2,S(a)*3.7),grad('#2c363e','#9aa6a6',-1,2.8),PEDRA,sub=3) for a in(.4,1.9,3.6,5.1)],.3,1700,0); m.c('c',0,0,3.5,-3,2.6); exporta(m)
+    m=Modelo('mesa_e',.8,.5); m.torno([(1.0,0),(.5,.2),(.4,.8),(1.3,1.0),(1.35,1.12),(0,1.14)],'#cfd6d8',PEDRA,seg=24); [m.eli((.05,.03,.05),(C(a)*1.15,1.15,S(a)*1.15),'#b8d8ff',GLOW(1),sub=1) for a in[i*TAU/8 for i in range(8)]]; m.p('seta',(0,1.15,0)); m.poli([(-.1,-.5),(-.1,.5),(-.25,.5),(0,1.0),(.25,.5),(.1,.5),(.1,-.5)],.07,LAT,BRONZE,pos=(0,1.2,0),rot=(90,0,0)); m.eli((.12,.12,.12),(0,1.26,0),'#dff0ff',GLOW(1.1),sub=2); m.c('c',0,0,1.2,0,1.1); exporta(m)
+    # masmorra
+    m=Modelo('cata_i',.8,.5); m.torno([(.7,0),(.3,.2),(.16,.5)],FERRO,ACO,seg=14); m.tubo([(0,.3,0),(0,2.3,0)],[.1,.08],FERRO,ACO,7); m.p('giro',(0,2.3,0)); m.eli((.2,.2,.2),(0,2.3,0),LAT,BRONZE,sub=2)
+    for k in range(4): a=k*TAU/4; m.tubo([(0,2.3,0),(C(a)*1.1,2.3,S(a)*1.1)],.045,FERRO,ACO,5); m.torno([(.05,-.3),(.3,-.1),(.34,.12)],(VERM,VELA)[k%2],(.5,.3,0,.3),pos=(C(a)*1.15,2.3,S(a)*1.15),rot=(0,-math.degrees(a),90),seg=10,esp=.02)
+    m.p('luz',(0,2.3,0)); m.eli((.13,.13,.13),(0,2.62,0),'#7df0ff',GLOW(1.4),sub=2); exporta(m)
+    m=Modelo('boca_v',1,.5); m.torno([(1.5,0),(1.25,.3),(1.2,.9),(.9,1.0)],LAT,BRONZE,seg=22,fecha=False,esp=.1,rot=(90,0,0)); [m.box((.16,2.1,.06),(0,0,.5),FERRO,ACO,rot=(0,0,a)) for a in(0,45,90,135)]; exporta(m)
+    m=Modelo('ponte_v',1,.5); [m.box((3.2,.14,.56),(0,-.08,-.5+i*-1+Q.uniform(-.02,.02)) if 0 else (Q.uniform(-.04,.04),-.08,-3.72+i*.62),Q.choice((CLARO,'#8f6c46')),MAD,bev=.02) for i in range(13)]; [m.tubo([(x,-.05,-4),(x,-.05,4)],.1,LAT,BRONZE,6) for x in(-1.5,1.5)]; exporta(m)
+    m=Modelo('engre_i',1,.6)
+    for r,x,y,t in((2.6,0,0,20),(1.5,3.9,1.0,12),(1.1,-3.4,-1.2,9)): m.torno([(r,-.16),(r,.16),(r*.72,.18),(r*.72,-.18)],LAT,(.45,.8,0,.5),pos=(x,y,.2),rot=(90,0,0),seg=28); [m.box((.34,.34,.3),(x+C(a)*(r+.1),y+S(a)*(r+.1),.2),LAT,(.45,.8,0,.5),rot=(0,0,math.degrees(a))) for a in[i*TAU/t for i in range(t)]]; [m.box((r*1.5,.2,.14),(x,y,.2),FERRO,ACO,rot=(0,0,a)) for a in(20,80,140)]; m.eli((r*.16,)*3,(x,y,.3),LAT,BRONZE,sub=2)
+    exporta(m)
+    # o Galo de Ferro
+    F=(.42,.85,0,.55); m=Modelo('galo_f',1.6,.6); c=grad('#2a2e34','#6a5a48',0,3.4)
+    m.funde([m.eli((1.0,1.05,1.5),(0,2.3,0),c,F,sub=4),m.eli((.62,.95,.7),(0,3.2,1.1),c,F,sub=3),m.eli((.7,.7,.8),(0,2.6,-1.1),c,F,sub=3)],.14,2600,1)
+    for s in(-1,1):
+        m.tubo([(s*.45,1.6,.1),(s*.55,.9,-.25),(s*.5,.12,.1)],[.2,.13,.1],FERRO,ACO,7); [m.tubo([(s*.5,.1,.1),(s*.5+x,.05,.1+z)],[.09,.03],LAT,BRONZE,5) for x,z in((-.3,.7),(0,.85),(.3,.7),(0,-.5))]
+    for i in range(6): m.torno([(.9-.06*i,-.05),(.95-.06*i,.05)],LAT,F,pos=(0,2.3+.02*i,-.9+i*.4),rot=(90,0,0),seg=20,fecha=False,ell=1.05)
+    m.p('cab',(0,3.7,1.4)); m.eli((.42,.46,.52),(0,4.05,1.55),c,F,sub=3); m.torno([(.26,0),(.14,.4),(0,.95)],LAT,BRONZE,pos=(0,4.0,1.9),rot=(100,0,0),seg=10); [m.eli((.1,.1,.06),(s*.33,4.2,1.82),'#ff6a3a',GLOW(1.4),sub=2) for s in(-1,1)]; [m.poli([(-.16,0),(0,.75-abs(i-1.5)*.16),(.16,0)],.07,VERM,(.5,.6,0,.4),pos=(0,4.4-.05*abs(i-1),1.85-i*.28),rot=(0,90,0)) for i in range(4)]; m.eli((.12,.34,.1),(0,3.62,1.95),VERM,(.5,.6,0,.4),sub=2)
+    for s,n in((-1,'asE'),(1,'asD')):
+        m.p(n,(s*.85,2.8,.3))
+        for i in range(6): m.poli([(0,-.17),(0,.17),(s*(2.9-i*.3),.12),(s*(3.05-i*.3),-.02)][::s],.06,(LAT,'#7a6a50')[i%2],F,pos=(s*.8,2.95-i*.22,.5-i*.28),rot=(8*i,0,-s*(6+i*7)))
+    m.p('cau',(0,2.9,-1.6))
+    for i in range(7): a=-.9+i*.3; m.tubo([(0,2.8,-1.6),(S(a)*1.1,4.1+C(a)*.5,-2.6),(S(a)*2.0,4.0+C(a)*.7,-3.6),(S(a)*2.3,3.2+C(a)*.4,-4.1)],[.16,.2,.15,.03],(LAT,VERM,'#3a4a50')[i%3],F,6)
+    m.p('eng',(0,2.35,-1.75)); m.torno([(.62,-.12),(.62,.12),(.3,.14),(.3,-.14)],LAT,BRONZE,pos=(0,2.35,-1.8),rot=(90,0,0),seg=20); [m.box((.18,.2,.2),(C(a)*.68,2.35+S(a)*.68,-1.8),LAT,BRONZE,rot=(0,0,math.degrees(a))) for a in[i*TAU/10 for i in range(10)]]; m.eli((.27,.27,.2),(0,2.35,-1.84),'#7df0ff',GLOW(1.5),sub=3); exporta(m)
+    m=Modelo('pandorga',.5,.5); m.poli([(0,1.1),(.85,.1),(0,-1.2),(-.85,.1)],.04,VERM,PANO); m.poli([(0,1.0),(.4,.1),(0,-1.1),(-.4,.1)],.06,VELA,PANO); m.tubo([(0,1.1,0),(0,-1.2,0)],.03,CLARO,MAD,5); m.tubo([(-.85,.1,0),(.85,.1,0)],.03,CLARO,MAD,5); [m.eli((.11,.14,.05),(s*.22,.28,.05),'#ffb040',GLOW(1.3),sub=2) for s in(-1,1)]; m.poli([(-.26,-.14),(0,-.3),(.26,-.14),(0,-.2)],.03,'#2a1a14',PANO,pos=(0,0,.05)); m.p('rabo',(0,-1.2,0)); m.tubo([(0,-1.2,0),(.2,-1.8,0),(-.15,-2.4,0),(.1,-3.0,0)],.025,'#b9a27a',PALHA,4); [m.poli([(-.22,.1),(.22,-.1),(.22,.1),(-.22,-.1)],.03,(AZUL,VELA,VERM)[i%3],PANO,pos=((.15,-.05,-.05)[i],-1.7-i*.55,0)) for i in range(3)]; exporta(m)
+    # itens
+    m=Modelo('buzio_t',.2,.45); m.torno([(.02,-.26),(.1,-.14),(.19,.0),(.17,.09),(.11,.16),(.12,.19),(.07,.25),(.02,.3)],lambda P,N:lin('#ffd8c0')+(lin('#d8785a')-lin('#ffd8c0'))*(.5+.5*np.sin(P[:,1:2]*46)),(.35,0,.04,.3),seg=20,ell=.86); m.torno([(.05,-.2),(.07,-.17),(.05,-.14)],LAT,BRONZE,seg=12); exporta(m)
+    m=Modelo('luneta_t',.25,.45); m.torno([(.075,-.42),(.085,-.4),(.085,-.1)],LAT,BRONZE,seg=14,rot=(0,0,62)); m.torno([(.07,-.12),(.07,.18)],CASCA,COURO,seg=14,rot=(0,0,62)); m.torno([(.055,.16),(.055,.42),(.065,.43),(.065,.47),(0,.47)],LAT,BRONZE,seg=14,rot=(0,0,62)); exporta(m)
+    m=Modelo('leque_t',.3,.45)
+    for i in range(7): a=-1.05+i*.35; m.poli([(-.02,0),(.02,0),(.085,.46),(-.085,.46)],.012,(VERM,VELA)[i%2],PANO,rot=(0,0,-math.degrees(a)),pos=(0,-.16,i*.006)); m.tubo([(0,-.16,i*.006),(S(a)*.5,-.16+C(a)*.5,i*.006)],.012,LAT,BRONZE,5)
+    m.eli((.045,.045,.045),(0,-.16,.03),'#7df0ff',GLOW(.9),sub=2); exporta(m)
+    m=Modelo('pena_f',.2,.45); m.tubo([(-.16,-.3,0),(0,0,0),(.06,.36,0)],[.02,.02,.008],LAT,BRONZE,5); m.poli([(-.14,-.16),(-.2,.1),(-.02,.38),(.08,.36),(.14,.08),(.02,-.12)],.02,'#6a7a80',F,rot=(0,0,0)); exporta(m)
+    # gente
+    def pess(n,pele,cab,t,c2,bota,tam,cabelo,det):
+        m=G.Corpo(n,.18,.6); m.ossos=G.OSS(); G.corpo_base(m,dict(traje=t,traje2=t,calca=c2,bota=bota,manga=t,ante=pele,mt=(.6,0,.02,.18),metal=0,det=det),1.0,.2,4500,vox=.015); G.rosto(m,pele,cab,'#4a5a3a',.6); G.maos(m,pele); cabelo(m,cab); G.ajusta(m); exporta(m)
+    def c1(m,cab): m.fx('cabeca',m.funde([m.eli((.09,.072,.1),(0,1.7,-.02),cab,PANO,sub=3),m.eli((.06,.06,.055),(0,1.77,-.09),cab,PANO,sub=2)]+[m.eli((.03,.03,.03),(Q.uniform(-.08,.08),1.72+Q.uniform(-.04,.05),-.06),cab,PANO,sub=1) for _ in range(10)],.0095,1200,1,ang=55)); m.fx('cabeca',m.torno([(.17,1.735),(.16,1.75),(.1,1.765),(.09,1.83),(0,1.845)],'#b99a62',PALHA,seg=24)); m.fx('quadril',m.torno([(.165,1.05),(.18,1.07),(.165,1.095)],LAT,BRONZE,seg=24,ell=.82)); m.fx(('quadril','coE','coD','barriga'),m.torno([(.17,1.07),(.21,.9),(.27,.66),(.26,.42)],listras(AZUL,VELA,passo=.09),PANO,seg=30,ell=.85,ond=.05,esp=.012))
+    def c2(m,cab): m.fx('cabeca',m.funde([m.eli((.088,.07,.096),(0,1.695,-.02),cab,PANO,sub=3)]+[m.eli((.026,.03,.026),(Q.uniform(-.085,.085),1.74+Q.uniform(-.05,.05),Q.uniform(-.08,.05)),cab,PANO,sub=1) for _ in range(26)],.0095,1300,1,ang=55)); m.fx(('tronco','pescoco'),m.torno([(.076,1.42),(.1,1.44),(.09,1.48)],VERM,PANO,seg=20,esp=.012)); m.fx('quadril',m.torno([(.165,1.05),(.18,1.07),(.165,1.095)],'#4a3a2c',COURO,seg=24,ell=.82))
+    pess('ofelia','#8a5a40','#d8d4cc','#8a3f34','#3a3430','#3a2a20',1,c1,'#ffcf8a'); pess('bento','#a06a48','#3a2418','#4f93a8','#5a4a38','#4a3a2c',1,c2,'#ffe0a0')
