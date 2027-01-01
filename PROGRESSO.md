@@ -63,6 +63,14 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - **4 missões**: pesca, cozinha, o rei da poça e as cartas.
 - Moinho, Observatório, Casa da Fotógrafa e Estábulo com material e cor próprios. Luz dentro dos navios abertos. A porta some quando fica na frente da câmera (no Correio ainda sobra uma peça na frente ao entrar).
 
+## Pronto (versão 3.0): Rodada 4, campanha e acabamento
+- **Campanha**: o robô passou da conversa com Baltazar às três âncoras, à Maré e à escolha, com a vida normal de quem começa, em dois níveis de habilidade. Ele foi levado de um lugar ao outro, não andou o caminho.
+- **Equilíbrio**: a primeira âncora durava de 166 a 224 s e matava duas vezes; agora dura de 79 a 114 s. Os capitães, fáceis demais, ganharam vida conforme a ordem em que você os enfrenta. Um aviso ensina a virar a gravidade quando o chefe cambaleia.
+- **Câmera**: a entrada de seis interiores mostra a sala inteira; a porta não fica mais na frente.
+- **Cenário**: paredes vivas sem mancha repetida, casco dos navios mais claro, brilho nas pistas ainda não lidas da praia e da trilha.
+
+![Rodada 4](docs/conteudo/rodada-4.jpg)
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
@@ -70,11 +78,11 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Moinho, Estábulo, Casa da Fotógrafa e Observatório usam a mesma madeira dos navios.
 - A entrada das Raízes fica escura contra a luz.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
-- O casco dos navios abertos ainda é escuro do lado de fora, visto de perto; não dá para andar dentro deles.
 - Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
+- Missões secundárias da Floresta de Coral e do Espelho de Sal ainda são curtas.
 
 ## Próximo passo
-Rodada 4: acabamento, equilíbrio, desempenho e a campanha inteira.
+Alongar as secundárias de Coral e Sal; depois, os pedidos antigos que ficaram para trás.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

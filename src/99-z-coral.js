@@ -126,7 +126,7 @@ CLASSES.engasgo = class extends Inimigo {
 // ---------- O Pulmão ----------
 const PELE1 = ['#6e2f36', '#b8565a', '#3f1a26'], PELE2 = ['#5a3350', '#a0607a', '#2f1a33'], PELE3 = ['#7a3a2c', '#d07a52', '#451f1c'], RO = [1, .42, .34], tf = (x, y, z, ry = 0, e = 1, v = 0) => ['tufo_i', x, y, z, ry, e, v], lq = (x, y, z, ry = 0, e = 1, v = 0) => ['leque_i', x, y, z, ry, e, v];
 INTER.pul = {
-  n: 'O Pulmão', frase: 'ele guarda o ar de alguém', bioma: 1, pele: PELE1, lamp: 'polipo_i', tons: [['tab0'], ['tab0'], ['tab0']], entrada: { p: [0, .02, 35], yaw: Math.PI },
+  n: 'O Pulmão', frase: 'ele guarda o ar de alguém', bioma: 1, pele: PELE1, lamp: 'polipo_i', tons: [['tab0'], ['tab0'], ['tab0']], entrada: { p: [0, .02, 34], yaw: Math.PI },
   luz: { hemi: [.62, .40, .42], chao: [.34, .16, .14], i: 1.35, sol: [2.0, 1.2, 1.0], iSol: .9, nevoa: [.060, .024, .030], d: .015, pra: 2.1 },
   salas: [
     sal('gar', 'Garganta', -6, 6, 0, 8, 22, 38, { vento: [0, 1, 15], luz: [[-5.6, 3.2, 34, 1.1, FRIO], [5.6, 3.2, 27, 1.1, FRIO], [-5.6, 5.4, 24, .8, RO]], pecas: [tf(-4.8, 0, 36.6, .4, .8), lq(4.9, 0, 23.6, -.6, 1), tf(3.4, 8, 31, 0, 1, 1)] }),
