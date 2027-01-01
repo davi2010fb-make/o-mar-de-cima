@@ -36,3 +36,7 @@ Véu, Fôlego do Pulmão, Manto de Guelra, Elmo de Ciro, Linha de Medusa, Lança
 
 ## Conferido por robô
 Masmorra inteira a pé, chefe vencido e também derrota, os dois interiores, missões fora de ordem, conversa cortada no meio, salvar e abrir lá dentro, save antigo da 2.3.
+
+## Segundas partes (3.2)
+- **Aulas de nado**: depois do Ninho, chame os três filhotes e leve-os ao Bosque de Algas. Prêmio: 6 lumes. Os filhotes ficam lá e os lumes do bosque voltam em 5 minutos, não em 15.
+- **Do grave ao agudo**: assobie com os três respiros na ordem certa. Prêmio: Apito de Coral.

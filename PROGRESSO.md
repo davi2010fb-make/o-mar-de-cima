@@ -77,6 +77,13 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - **Mar de cima** (`src/99-zzzzz-mar.js`): 4 rios de viagem rápida nos dois sentidos, 18 bolhas de ar, Feira Parada com loja de 4 melhorias, Bosque de Algas, Redemoinho, Farol Virado, Barco das Seis e Dez, cardumes que fogem, arraias e o Sombrio.
 - **Save**: progresso do mar guardado; saves da 3.0 entram no passo certo da campanha.
 
+## Pronto (versão 3.2): segundas partes e missões do mar
+- Sete missões novas em `src/99-zzzzzz-depois.js`, todas liberadas como rumor: `ninho2`, `respiros2`, `fotos2`, `ceu2`, `povo2`, `fregues`, `baleia2`. Cada uma deixa uma mudança no mundo. As segundas partes são missões separadas, para não mexer em saves antigos.
+- Cinco modelos novos em `blender/depois.py`.
+- Algas encolhem entre a câmera e Iúna. A rota do mapa evita os cascos dos navios.
+- Testado por robô: as sete missões do começo ao fim e depois de recarregar o save, campanha de 22 passos, caminho da campanha a pé (506 s, sem travar), 42 testes de missão, chefes da história, saves antigos.
+- Notas: missões 8, mundo que reage 8,5, mar de cima 8,5, câmera no Bosque 8.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.
@@ -85,12 +92,11 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - A entrada das Raízes fica escura contra a luz.
 - Notas dadas por quem fez o trabalho, sem um segundo testador.
 - Boca-de-Lampião: o robô venceu sem levar dano; pode estar fácil para quem já conhece os golpes.
-- Missões secundárias da Floresta de Coral e do Espelho de Sal ainda são curtas.
 - O Sombrio não pode ser vencido, só evitado. Dificuldade não medida com uma pessoa.
-- No Bosque de Algas uma folha pode passar na frente da câmera.
+- Os testes antigos `u3` e `u4` pulam a campanha e por isso não chegam mais aos chefes; `camp.py` cobre essas lutas.
 
 ## Próximo passo
-Andar o caminho da campanha a pé com o robô; alongar as secundárias de Coral e Sal; missões secundárias no mar de cima.
+Versão 3.3: clarear o interior dos navios abertos e a entrada das Raízes; variar as salas dos três chefes das regiões; dar motivo para parar na praia do começo.
 
 ## Ainda falta na região modelo (para chegar ao total do pedido)
 - 1 a 3 interiores menores, 2 a 5 missões secundárias, 1 a 3 inimigos, 1 chefe opcional, pesca e cozinha.

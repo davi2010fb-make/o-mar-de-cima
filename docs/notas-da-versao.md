@@ -1,3 +1,12 @@
+## Versão 3.2: o que ficou pela metade
+
+- Cinco missões secundárias ganharam segunda parte: Aulas de nado, Do grave ao agudo, A cadeira de Rosa, Estrelas caídas e O que eles guardaram.
+- Duas missões no mar de cima: Freguesia sumida e Anzóis antigos.
+- Os lugares mudam depois: barcos voltam à Feira, filhotes moram no Bosque e as baleias dividem o ar com você.
+- Dois adornos novos: Apito de Coral e Estrela de Bolso.
+- As algas se encolhem quando passam entre a câmera e Iúna.
+- A rota do mapa desvia dos navios naufragados.
+
 ## Versão 3.1: a campanha e o mar de cima
 
 - A história principal agora tem cinco atos e 22 passos, com as quatro masmorras dentro dela.

@@ -35,3 +35,8 @@ Lente do Avesso, Negativo, Avental de Revelação, Concha-Cidade, Bico de Garça
 
 ## Conferido por robô
 Masmorra inteira com a sala secreta, chefe vencido, interiores, missões, salvar e abrir lá dentro, save antigo da 2.3.
+
+## Segundas partes (3.2)
+- **A cadeira de Rosa**: mostre a foto a Jandira, ache a caixa de Rosa e deixe-a na casa de Inês. Jandira passa a vender Foto Instantânea.
+- **Estrelas caídas**: ache três estrelas e devolva-as ao observatório. Prêmio: Estrela de Bolso.
+- **O que eles guardaram**: siga o olhar das três estátuas. Prêmio: 10 de vida máxima e sal grosso.

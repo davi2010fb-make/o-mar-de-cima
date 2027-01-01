@@ -31,3 +31,7 @@
 | Rios | 9 | nenhum conhecido |
 | Ecos e barco | 8,5 | dificuldade não medida com uma pessoa |
 | Secundárias aos poucos | 8 | as de Coral e Sal ainda são curtas |
+
+## Missões do mar de cima (3.2)
+- **Freguesia sumida**: acenda o lampião de três barcos perdidos. Eles voltam para a Feira e as melhorias custam um lume a menos.
+- **Anzóis antigos**: puxe o ferro velho das três baleias. Perto delas você deixa de gastar ar.
