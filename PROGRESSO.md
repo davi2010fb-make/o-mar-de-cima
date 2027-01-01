@@ -48,7 +48,7 @@ Detalhes em [docs/conteudo/regiao-3-sal.md](docs/conteudo/regiao-3-sal.md).
 - **Missões**: 1 principal (O que a lembrança muda, com escolha) e 3 secundárias.
 - **Inimigos**: garça de vidro, estalo e boneco de sal. **Itens**: 9.
 
-## Pronto (versão 2.8): Rodada 3, Prado das Quilhas
+## Pronto (versões 2.8 e 2.8.1): Rodada 3, Prado das Quilhas
 Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - **Masmorra As Raízes**: 7 salas de pratos e contrapesos. De pé você empurra o prato para baixo; de cabeça para baixo, para cima. Chefe **A Cepa** em 3 fases, lutada também no teto.
 - **Interiores menores**: Moinho Velho (subir por rodas em movimento) e Estábulo (chegar perto sem assustar).

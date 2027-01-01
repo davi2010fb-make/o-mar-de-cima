@@ -1,3 +1,7 @@
+## Versão 2.8.1
+
+- Chefes mais nítidos nas qualidades baixa e média.
+
 ## Versão 2.8: Prado das Quilhas
 
 - Masmorra nova, As Raízes: pratos, correntes e contrapesos embaixo da vila.
