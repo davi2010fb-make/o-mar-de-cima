@@ -65,7 +65,7 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 
 ## Pronto (versão 3.0): Rodada 4, campanha e acabamento
 - **Campanha**: o robô passou da conversa com Baltazar às três âncoras, à Maré e à escolha, com a vida normal de quem começa, em dois níveis de habilidade. Ele foi levado de um lugar ao outro, não andou o caminho.
-- **Equilíbrio**: a primeira âncora durava de 166 a 224 s e matava duas vezes; agora dura de 79 a 114 s. Os capitães, fáceis demais, ganharam vida conforme a ordem em que você os enfrenta. Um aviso ensina a virar a gravidade quando o chefe cambaleia.
+- **Equilíbrio**: a primeira âncora durava de 166 a 224 s e matava duas vezes; agora dura de 79 a 114 s. Os capitães, fáceis demais, ganharam vida conforme a ordem em que você os enfrenta.
 - **Câmera**: a entrada de seis interiores mostra a sala inteira; a porta não fica mais na frente.
 - **Cenário**: paredes vivas sem mancha repetida, casco dos navios mais claro, brilho nas pistas ainda não lidas da praia e da trilha.
 

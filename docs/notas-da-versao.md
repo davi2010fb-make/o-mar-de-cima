@@ -1,7 +1,6 @@
 ## Versão 3.0: Rodada 4
 
 - Chefes da história mais equilibrados: o primeiro ficou justo e os capitães ficaram mais fortes.
-- Aviso novo ensina a vencer o primeiro chefe.
 - A câmera mostra a sala inteira ao entrar nos interiores.
 - Paredes das masmorras sem repetição e navios mais claros.
 - Pistas não lidas brilham de longe.
