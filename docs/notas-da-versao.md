@@ -1,3 +1,13 @@
+## Versão 3.2.5: campanha revisada do começo ao fim
+
+- A campanha inteira foi jogada por um robô num save só, com as quatro masmorras, os chefes e os dois finais.
+- Dá para ver o outro final sem refazer a campanha: o botão fica na tela do fim.
+- Na casa de Inês, a seta agora leva à bancada certa para revelar o negativo.
+- Pular contra um morro íngreme não atravessa mais a pedra.
+- A rota do mapa evita barrancos e valas, e as caminhadas ficaram mais curtas.
+- A luta contra a Moreia-Sineira ficou um pouco mais curta.
+- O objetivo da Vigília não volta para passos antigos depois do chefe, e o primeiro objetivo aponta para Baltazar.
+
 ## Versão 3.2: o que ficou pela metade
 
 - Cinco missões secundárias ganharam segunda parte: Aulas de nado, Do grave ao agudo, A cadeira de Rosa, Estrelas caídas e O que eles guardaram.

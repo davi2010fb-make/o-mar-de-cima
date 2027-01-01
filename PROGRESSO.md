@@ -84,6 +84,15 @@ Detalhes em [docs/conteudo/regiao-4-prado.md](docs/conteudo/regiao-4-prado.md).
 - Testado por robô: as sete missões do começo ao fim e depois de recarregar o save, campanha de 22 passos, caminho da campanha a pé (506 s, sem travar), 42 testes de missão, chefes da história, saves antigos.
 - Notas: missões 8, mundo que reage 8,5, mar de cima 8,5, câmera no Bosque 8.
 
+## Pronto (versão 3.2.5): revisão completa e campanha fechada
+- Robô `toda.py`: novo jogo até a despedida num save só, salvando e recarregando entre as etapas. Viaja por teletransporte entre os pontos; o caminho a pé é conferido à parte por `h7.py` (19 trechos, 492 s, todos chegam).
+- Robô de entradas ao acaso em 34 lugares, 14 interiores e 152 botões dos menus.
+- Corrigido: entrar no morro pulando; rota por barrancos (`degrau` e `ajustaRota` em `96-mapa.js`); seta da casa de Inês; ordem dos passos da Vigília; "libre" num texto.
+- Novo: "Ver o outro final" (`outroFinal` em `80-lugares.js`). O save guarda o final antigo até o novo terminar.
+- Moreia-Sineira: vida de 760 para 660.
+- Busca por buracos sem saída no mapa: nenhum.
+- Notas: campanha 9, rota do mapa 9, chefes 8,5.
+
 ### Defeitos conhecidos
 - Quem corre atravessa a praia depressa e perde parte do que há nela.
 - Dentro dos navios abertos do mundo de fora está escuro demais.

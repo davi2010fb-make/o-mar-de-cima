@@ -26,11 +26,11 @@
 ## Notas
 | Parte | Nota | Problema que resta |
 |---|---|---|
-| Campanha | 8,5 | caminho a pé não conferido |
-| Mar de cima, visual | 9 | folhas perto da câmera no bosque |
+| Campanha | 9 | dificuldade não medida com uma pessoa |
+| Mar de cima, visual | 9 | nenhum conhecido |
 | Rios | 9 | nenhum conhecido |
 | Ecos e barco | 8,5 | dificuldade não medida com uma pessoa |
-| Secundárias aos poucos | 8 | as de Coral e Sal ainda são curtas |
+| Secundárias aos poucos | 8 | nenhum conhecido |
 
 ## Missões do mar de cima (3.2)
 - **Freguesia sumida**: acenda o lampião de três barcos perdidos. Eles voltam para a Feira e as melhorias custam um lume a menos.

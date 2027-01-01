@@ -1,5 +1,5 @@
 // ===== Moreia-Sineira: engoliu o badalo do grande sino e mora na água presa =====
-TIPOS.moreia = { m: 'moreia_cab', hp: 760, po: 90, d: 20, r: 1.5, h: 2.4, v: 0, s: 1, gol: [], chefe: 'Moreia-Sineira', pesado: 1 };
+TIPOS.moreia = { m: 'moreia_cab', hp: 660, po: 90, d: 20, r: 1.5, h: 2.4, v: 0, s: 1, gol: [], chefe: 'Moreia-Sineira', pesado: 1 };
 const NSEG = 14, ARM = { x: 0, z: -83, y: 8, m: 9.2 };
 CLASSES.moreia = class extends Inimigo {
   constructor(t, x, z, o) { super(t, x, z, o); this.pos.set(x, o.y ?? 4, z); this.dir = new V3(0, 0, 1); this.tr = []; for (let i = 0; i < 160; i++) this.tr.push(this.pos.clone().add(new V3(0, 0, -i * .2))); this.a = 0; this.est = 'nada'; this.cd = 2.4; this.fz = 1; this.boca = 0; this.kq = 0; this.num = 0; this.alvo = new V3(); }

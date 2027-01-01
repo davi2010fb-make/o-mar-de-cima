@@ -39,9 +39,9 @@ Uma filha se afogou. A mãe pediu que a água saísse de cima dela, e a água sa
 | Ela cai 100 m e levanta | A queda para a um palmo do chão. Baltazar: "Eu vi a queda" | feito |
 | Lia dizia que as pérolas eram "águas-vivas de luz" | São pérolas, nas ilhas soltas, como no resto do jogo | feito |
 | Cena da corrente pulada cedo deixava a corrente inteira no lugar até recarregar | A corrente cai também quando a cena é pulada | feito |
-| Sabre "que Lia cortou da quilha do barco que caiu com você", mas Iúna já cai com ele | pedido em `docs/rodadas/pedidos-historia.md` | depende de 94-bolsa.js |
-| Mapa diz que Caíque mora na vila | pedido no mesmo arquivo | depende de 96-mapa.js |
-| Faixa "1 de 3 âncoras" e texto de missão falam em irmão perdido | pedido no mesmo arquivo | depende de 92-secoes.js |
+| Sabre "que Lia cortou da quilha do barco que caiu com você", mas Iúna já cai com ele | Lia forjou a lâmina da quilha velha do barco deles | feito |
+| Mapa diz que Caíque mora na vila | O mapa diz que Caíque está só de passagem | feito |
+| Faixa "1 de 3 âncoras" e texto de missão falam em irmão perdido | Os textos agora seguem os cinco atos | feito |
 
 ## A canção de ninar
 Atravessa o jogo inteiro. A mãe canta para a filha; o mar aprendeu.
